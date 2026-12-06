@@ -58,6 +58,13 @@ class AnimalCategoryTests(TestCase):
 
     def test_animal_category_saved_via_histopathology_form(self):
         """Histopathology form persists animal_category on the protocol."""
+        from accounts.test_helpers import ensure_veterinarian_profile_complete
+        from protocols.billing import billing_form_data_from_veterinarian
+
+        ensure_veterinarian_profile_complete(self.veterinarian)
+        if not self.veterinarian.phone:
+            self.veterinarian.phone = "+54 341 1234567"
+            self.veterinarian.save(update_fields=["phone"])
         form = HistopathologyProtocolForm(
             data={
                 "species": "Canino",
@@ -69,6 +76,7 @@ class AnimalCategoryTests(TestCase):
                 "material_submitted": "Biopsia cutánea",
                 "number_of_containers": 1,
                 "preservation": "Formol 10%",
+                **billing_form_data_from_veterinarian(self.veterinarian),
             }
         )
         self.assertTrue(form.is_valid(), form.errors)

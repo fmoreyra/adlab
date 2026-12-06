@@ -33,8 +33,8 @@ El Sistema de Gestión de Laboratorio te ayuda a gestionar todo el proceso de an
 ### 1. El veterinario envía un protocolo
 - Debe tener cuenta **habilitada** por un administrador del laboratorio
 - Completa un formulario con información del paciente
-- Incluye detalles de la muestra y análisis solicitado
-- El sistema genera etiquetas para la muestra
+- Incluye detalles de la muestra, análisis solicitado y **Facturar a** (prellenado desde su perfil)
+- El sistema genera etiquetas para la muestra; también puede imprimir la remisión del protocolo
 
 ### 2. El laboratorio recibe la muestra
 - El personal registra la llegada de la muestra

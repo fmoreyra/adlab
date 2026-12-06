@@ -55,5 +55,5 @@ Bienvenido a la guía de usuario del Sistema de Gestión de Laboratorio. Esta gu
 
 ---
 
-*Última actualización: Enero 2025*
+*Última actualización: Diciembre 2026*
 *Versión: 1.0*

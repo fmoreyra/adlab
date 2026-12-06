@@ -50,6 +50,7 @@ This directory contains technical documentation for developers, DevOps engineers
 ### 📢 Features (implementadas)
 
 - [**REPORT_WORKFLOW_AND_SIGNATURE.md**](REPORT_WORKFLOW_AND_SIGNATURE.md) - Bloque de informe en protocolo/procesamiento, permiso `can_create_reports` y firma digital obligatoria para PDF
+- [**PROTOCOL_BILLING.md**](PROTOCOL_BILLING.md) - Sección «Facturar a» (`ProtocolBilling`): defaults del vet, detalle/impresión e informe HTML+PDF (Steps 03/06; OT Step 07 pendiente)
 - [**DASHBOARD_ANNOUNCEMENT.md**](DASHBOARD_ANNOUNCEMENT.md) - Banner de comunicación en dashboards (admin, Markdown, caché Redis, notificaciones in-app)
 - [**VETERINARIAN_APPROVAL_TESTING.md**](VETERINARIAN_APPROVAL_TESTING.md) - Prueba manual del punto 11 (habilitación de veterinarios)
 - [**operations/veterinarian-email-verify-and-drafts.md**](operations/veterinarian-email-verify-and-drafts.md) - Verify email POST + borradores sin habilitación (Dic 2026)
@@ -127,4 +128,4 @@ When adding technical documentation:
 
 ---
 
-*Last updated: January 2025*
+*Last updated: December 2026*

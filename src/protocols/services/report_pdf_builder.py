@@ -125,6 +125,7 @@ class ReportPDFContext:
     animal_line: str
     owner_line: Optional[str]
     veterinarian_line: str
+    billing_lines: tuple[str, ...]
     preservation_line: Optional[str]
     staining_line: Optional[str]
     is_histopathology: bool
@@ -245,6 +246,8 @@ def build_report_context(report) -> ReportPDFContext:
     if vet.license_number:
         veterinarian_line = f"{veterinarian_line} {vet.license_number}".strip()
 
+    billing_lines = _build_billing_lines(protocol)
+
     material = _build_material_line(protocol)
     material_line = f"Material remitido: {material}." if material else None
 
@@ -259,10 +262,29 @@ def build_report_context(report) -> ReportPDFContext:
         animal_line=f"Datos del animal: {_build_animal_line(protocol)}",
         owner_line=owner_line,
         veterinarian_line=veterinarian_line,
+        billing_lines=billing_lines,
         preservation_line=_build_preservation_line(protocol),
         staining_line=staining_line,
         is_histopathology=is_hp,
     )
+
+
+def _build_billing_lines(protocol) -> tuple[str, ...]:
+    """Return Facturar a metadata lines for the report PDF, if present."""
+    from protocols.models import ProtocolBilling
+
+    billing = ProtocolBilling.objects.filter(protocol_id=protocol.pk).first()
+    if billing is None:
+        return ()
+    lines = [
+        "Facturar a:",
+        f"Nombre: {billing.full_name}",
+        f"CUIL/CUIT: {billing.cuil_cuit}",
+        f"Domicilio: {billing.address}",
+        f"Email: {billing.email}",
+        f"Teléfono: {billing.phone}",
+    ]
+    return tuple(lines)
 
 
 def _resolve_banner_path(static_path: str) -> Optional[str]:
@@ -506,6 +528,7 @@ class ReportPDFBuilder:
             self.context.animal_line,
             self.context.owner_line,
             self.context.veterinarian_line,
+            *self.context.billing_lines,
             self.context.preservation_line,
             self.context.staining_line,
         ]

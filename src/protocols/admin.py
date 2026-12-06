@@ -19,6 +19,7 @@ from protocols.models import (
     PricingCatalog,
     ProcessingLog,
     Protocol,
+    ProtocolBilling,
     ProtocolCounter,
     ProtocolStatusHistory,
     ReceptionLog,
@@ -28,6 +29,25 @@ from protocols.models import (
     WorkOrderCounter,
     WorkOrderService,
 )
+
+
+class ProtocolBillingInline(admin.StackedInline):
+    """Inline admin for protocol billing («Facturar a»)."""
+
+    model = ProtocolBilling
+    extra = 0
+    max_num = 1
+    can_delete = False
+    readonly_fields = ["created_at", "updated_at"]
+    fields = (
+        "full_name",
+        "cuil_cuit",
+        "address",
+        "email",
+        "phone",
+        "created_at",
+        "updated_at",
+    )
 
 
 class CytologySampleInline(admin.StackedInline):
@@ -224,10 +244,18 @@ class ProtocolAdmin(admin.ModelAdmin):
     def get_inlines(self, request, obj):
         """Return appropriate inline based on analysis type."""
         if obj and obj.analysis_type == Protocol.AnalysisType.CYTOLOGY:
-            return [CytologySampleInline, ProtocolStatusHistoryInline]
+            return [
+                ProtocolBillingInline,
+                CytologySampleInline,
+                ProtocolStatusHistoryInline,
+            ]
         elif obj and obj.analysis_type == Protocol.AnalysisType.HISTOPATHOLOGY:
-            return [HistopathologySampleInline, ProtocolStatusHistoryInline]
-        return [ProtocolStatusHistoryInline]
+            return [
+                ProtocolBillingInline,
+                HistopathologySampleInline,
+                ProtocolStatusHistoryInline,
+            ]
+        return [ProtocolBillingInline, ProtocolStatusHistoryInline]
 
     def get_protocol_code(self, obj):
         """Display protocol number if available, otherwise temporary code."""

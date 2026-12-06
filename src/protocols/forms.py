@@ -5,6 +5,10 @@ from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
 from protocols.age_utils import compose_age_string, parse_age_string
+from protocols.billing import (
+    billing_defaults_from_veterinarian,
+    save_protocol_billing,
+)
 from protocols.choices import (
     BREED_OTHER,
     get_breed_choices_for_species,
@@ -16,6 +20,18 @@ from protocols.models import (
     HistopathologySample,
     Protocol,
     Slide,
+)
+
+_BILLING_INPUT_CLASS = (
+    "block w-full h-10 px-3 py-2 border border-gray-300 rounded-lg "
+    "shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 "
+    "focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+)
+_BILLING_TEXTAREA_CLASS = (
+    "block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm "
+    "placeholder-gray-400 focus:outline-none focus:ring-2 "
+    "focus:ring-blue-500 focus:border-blue-500 transition-colors "
+    "duration-200 resize-none"
 )
 
 # Valid species choices
@@ -302,7 +318,86 @@ class ProtocolForm(forms.ModelForm):
             self.fields["submission_date"].initial = date.today()
 
 
-class CytologyProtocolForm(ProtocolAgeBreedMixin, forms.Form):
+class ProtocolBillingFormMixin:
+    """Shared «Facturar a» fields for protocol create/edit forms."""
+
+    def __init__(self, *args, veterinarian=None, **kwargs):
+        """Add billing fields and optional veterinarian defaults."""
+        super().__init__(*args, **kwargs)
+        self._add_billing_fields()
+        self.apply_billing_initial_from_veterinarian(veterinarian)
+
+    def _add_billing_fields(self):
+        """Register required billing fields on the form."""
+        self.fields["billing_full_name"] = forms.CharField(
+            label=_("Nombre completo"),
+            max_length=200,
+            widget=forms.TextInput(attrs={"class": _BILLING_INPUT_CLASS}),
+        )
+        self.fields["billing_cuil_cuit"] = forms.CharField(
+            label=_("CUIL/CUIT"),
+            max_length=20,
+            widget=forms.TextInput(attrs={"class": _BILLING_INPUT_CLASS}),
+        )
+        self.fields["billing_address"] = forms.CharField(
+            label=_("Domicilio"),
+            widget=forms.Textarea(
+                attrs={"class": _BILLING_TEXTAREA_CLASS, "rows": 2}
+            ),
+        )
+        self.fields["billing_email"] = forms.EmailField(
+            label=_("Email"),
+            max_length=255,
+            widget=forms.EmailInput(attrs={"class": _BILLING_INPUT_CLASS}),
+        )
+        self.fields["billing_phone"] = forms.CharField(
+            label=_("Teléfono"),
+            max_length=50,
+            widget=forms.TextInput(attrs={"class": _BILLING_INPUT_CLASS}),
+        )
+
+    def apply_billing_initial_from_veterinarian(self, veterinarian):
+        """Prefill billing fields from veterinarian profile when empty."""
+        if veterinarian is None or self.is_bound:
+            return
+        defaults = billing_defaults_from_veterinarian(veterinarian)
+        mapping = {
+            "billing_full_name": defaults["full_name"],
+            "billing_cuil_cuit": defaults["cuil_cuit"],
+            "billing_address": defaults["address"],
+            "billing_email": defaults["email"],
+            "billing_phone": defaults["phone"],
+        }
+        for field_name, value in mapping.items():
+            if self.initial.get(field_name) in (None, ""):
+                self.fields[field_name].initial = value
+                self.initial[field_name] = value
+
+    def apply_billing_initial_from_protocol(self, protocol):
+        """Prefill billing fields from existing ProtocolBilling when present."""
+        from protocols.models import ProtocolBilling
+
+        if protocol is None or self.is_bound:
+            return
+        billing = ProtocolBilling.objects.filter(protocol=protocol).first()
+        if billing is None:
+            self.apply_billing_initial_from_veterinarian(protocol.veterinarian)
+            return
+        mapping = {
+            "billing_full_name": billing.full_name,
+            "billing_cuil_cuit": billing.cuil_cuit,
+            "billing_address": billing.address,
+            "billing_email": billing.email,
+            "billing_phone": billing.phone,
+        }
+        for field_name, value in mapping.items():
+            self.fields[field_name].initial = value
+            self.initial[field_name] = value
+
+
+class CytologyProtocolForm(
+    ProtocolBillingFormMixin, ProtocolAgeBreedMixin, forms.Form
+):
     """
     Combined form for creating a cytology protocol with sample information.
     """
@@ -497,11 +592,14 @@ class CytologyProtocolForm(ProtocolAgeBreedMixin, forms.Form):
                 number_of_slides=self.cleaned_data["number_of_slides"],
                 observations=self.cleaned_data.get("observations", ""),
             )
+            save_protocol_billing(protocol, self.cleaned_data)
 
         return protocol
 
 
-class HistopathologyProtocolForm(ProtocolAgeBreedMixin, forms.Form):
+class HistopathologyProtocolForm(
+    ProtocolBillingFormMixin, ProtocolAgeBreedMixin, forms.Form
+):
     """
     Combined form for creating a histopathology protocol with sample information.
     """
@@ -689,11 +787,14 @@ class HistopathologyProtocolForm(ProtocolAgeBreedMixin, forms.Form):
                 preservation=self.cleaned_data["preservation"],
                 observations=self.cleaned_data.get("observations", ""),
             )
+            save_protocol_billing(protocol, self.cleaned_data)
 
         return protocol
 
 
-class ProtocolEditForm(ProtocolAgeBreedMixin, forms.ModelForm):
+class ProtocolEditForm(
+    ProtocolBillingFormMixin, ProtocolAgeBreedMixin, forms.ModelForm
+):
     """Form for editing existing protocols (drafts only)."""
 
     species = forms.ChoiceField(
@@ -772,13 +873,21 @@ class ProtocolEditForm(ProtocolAgeBreedMixin, forms.ModelForm):
             ),
         }
 
+    def __init__(self, *args, **kwargs):
+        """Load billing initials from protocol or veterinarian defaults."""
+        super().__init__(*args, **kwargs)
+        protocol = getattr(self, "instance", None)
+        if protocol is not None and getattr(protocol, "pk", None):
+            self.apply_billing_initial_from_protocol(protocol)
+
     def save(self, commit=True):
-        """Persist composed age and breed values on the protocol instance."""
+        """Persist protocol fields and billing snapshot."""
         instance = super().save(commit=False)
         instance.breed = self.cleaned_data.get("breed", "")
         instance.age = self.cleaned_data.get("age", "")
         if commit:
             instance.save()
+            save_protocol_billing(instance, self.cleaned_data)
         return instance
 
 

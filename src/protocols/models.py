@@ -347,6 +347,36 @@ class Protocol(models.Model):
         return self.get_status_display()
 
 
+class ProtocolBilling(models.Model):
+    """
+    Billing party snapshot for a protocol («Facturar a»).
+
+    Defaults come from the veterinarian profile at create time; values may
+    differ when invoicing another person or institution.
+    """
+
+    protocol = models.OneToOneField(
+        Protocol,
+        on_delete=models.CASCADE,
+        related_name="billing",
+        verbose_name=_("protocolo"),
+    )
+    full_name = models.CharField(_("nombre completo"), max_length=200)
+    cuil_cuit = models.CharField(_("CUIL/CUIT"), max_length=20)
+    address = models.TextField(_("domicilio"))
+    email = models.EmailField(_("email"), max_length=255)
+    phone = models.CharField(_("teléfono"), max_length=50)
+    created_at = models.DateTimeField(_("creado el"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("actualizado el"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("facturación del protocolo")
+        verbose_name_plural = _("facturaciones de protocolos")
+
+    def __str__(self):
+        return f"Facturar a: {self.full_name} ({self.protocol_id})"
+
+
 class CytologySample(models.Model):
     """
     Cytology sample information.

@@ -69,7 +69,7 @@ See [docs/internal/PYTHON_DEPENDENCIES.md](docs/internal/PYTHON_DEPENDENCIES.md)
 - Related models: `Veterinarian`, `Histopathologist`, `AuthAuditLog`
 
 **protocols**: Core business domain (contains all main models despite the name)
-- Central models: `Protocol`, `HistopathologySample`, `CytologySample`
+- Central models: `Protocol`, `ProtocolBilling` («Facturar a»), `HistopathologySample`, `CytologySample`
 - Sample processing: `Cassette`, `Slide`, `CassetteSlide` (junction table)
 - Report generation: `Report`, `CassetteObservation`, `ReportImage`
 - Work orders: `WorkOrder`, `PricingCatalog` (all in protocols/models.py)
@@ -353,13 +353,15 @@ make manage ARGS="showmigrations"
 ## File Locations Reference
 
 ### Core Business Logic
-- `src/protocols/models.py` - All domain models (Protocol, Sample, Report, WorkOrder)
+- `src/protocols/models.py` - All domain models (Protocol, ProtocolBilling, Sample, Report, WorkOrder)
+- `src/protocols/billing.py` - Protocol billing defaults and persistence helpers
 - `src/protocols/views.py` - Protocol CRUD views
 - `src/protocols/views_reports.py` - Report creation/editing views
 - `src/protocols/views_workorder.py` - Work order management views
 - `src/protocols/admin.py` - Django admin customizations
 - `src/protocols/tasks.py` - Celery background tasks
 - `src/protocols/emails.py` - Email notification helpers
+- Docs: `docs/internal/PROTOCOL_BILLING.md` — Facturar a (Steps 03/06; OT follow-up)
 
 ### Services
 - `src/services/pdf_service.py` - ReportLab PDF generation

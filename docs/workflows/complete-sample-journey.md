@@ -28,11 +28,13 @@ Una muestra pasa por estas etapas principales:
 ### ¿Qué hace el veterinario?
 1. **Inicia sesión** en el sistema
 2. **Llena el formulario** con información del paciente
-3. **Envía el protocolo** al laboratorio
-4. **Imprime las etiquetas** para la muestra
+3. **Revisa o ajusta «Facturar a»** (se prellena con su perfil; puede cambiarlo si factura otra persona o institución)
+4. **Envía el protocolo** al laboratorio
+5. **Imprime las etiquetas** (y, si hace falta, **Imprimir protocolo** para remisión en papel, incluyendo Facturar a)
 
 ### ¿Qué pasa en el sistema?
 - **Se crea el protocolo** con un código temporal único
+- **Se guarda el snapshot de facturación** (`ProtocolBilling`) junto al protocolo
 - **Se genera la etiqueta** con código QR
 - **Se envía confirmación** por email al veterinario
 - **Estado**: DRAFT → SUBMITTED

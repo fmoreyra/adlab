@@ -260,6 +260,34 @@
                     </dl>
                 </div>
 
+                {% if protocol.billing %}
+                <div class="bg-white shadow-md rounded-lg p-6 print-card">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Facturar a</h2>
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">Nombre completo</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ protocol.billing.full_name }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">CUIL/CUIT</dt>
+                            <dd class="mt-1 text-sm text-gray-900 font-mono">{{ protocol.billing.cuil_cuit }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-sm font-medium text-gray-500">Teléfono</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ protocol.billing.phone }}</dd>
+                        </div>
+                        <div class="md:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">Email</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ protocol.billing.email }}</dd>
+                        </div>
+                        <div class="md:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">Domicilio</dt>
+                            <dd class="mt-1 text-sm text-gray-900 whitespace-pre-wrap">{{ protocol.billing.address }}</dd>
+                        </div>
+                    </dl>
+                </div>
+                {% endif %}
+
                 <!-- Clinical Information Card -->
                 <div class="bg-white shadow-md rounded-lg p-6 print-card">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Información Clínica</h2>

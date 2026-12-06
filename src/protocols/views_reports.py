@@ -506,6 +506,7 @@ class ReportDetailView(DetailView):
         """Get report with related objects."""
         return Report.objects.select_related(
             "protocol__veterinarian__user",
+            "protocol__billing",
             "laboratory_staff__user",
             "veterinarian__user",
         ).prefetch_related(

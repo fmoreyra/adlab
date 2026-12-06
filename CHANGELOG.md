@@ -24,6 +24,7 @@ Changelog](https://keepachangelog.com/en/1.0.0/).
 - Citología: portaobjetos creados automáticamente al confirmar recepción (`number_slides_received`); eliminado formulario manual en registro de slides
 - Todo el personal de laboratorio puede **Descargar PDF del informe** finalizado/enviado (soporte en papel), sin permiso «Puede crear informes» ni firma propia para la descarga
 - **Imprimir protocolo** en el detalle (impresión del navegador) para lab y veterinarios: remisión en papel durante la transición digital
+- Sección **Facturar a** en protocolos (`ProtocolBilling`): defaults del perfil del vet, editable, visible en detalle/impresión e informe (HTML + PDF). Docs: [`docs/internal/PROTOCOL_BILLING.md`](docs/internal/PROTOCOL_BILLING.md)
 
 ### Fixed
 

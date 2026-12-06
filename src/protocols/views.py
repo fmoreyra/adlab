@@ -240,6 +240,8 @@ class ProtocolDetailView(ProtocolOwnerOrStaffMixin, DetailView):
         """Get protocol with related objects."""
         return Protocol.objects.select_related(
             "veterinarian__user",
+            "veterinarian__address",
+            "billing",
             "created_by",
             "cytology_sample",
             "histopathology_sample",
@@ -406,6 +408,7 @@ class ProtocolCreateCytologyView(VeterinarianProfileCompleteMixin, CreateView):
         """Get form kwargs, excluding instance for non-ModelForm."""
         kwargs = super().get_form_kwargs()
         kwargs.pop("instance", None)  # Remove instance for forms.Form
+        kwargs["veterinarian"] = self.request.user.veterinarian_profile
         return kwargs
 
     def get_success_url(self):
@@ -449,6 +452,7 @@ class ProtocolCreateHistopathologyView(
         """Get form kwargs, excluding instance for non-ModelForm."""
         kwargs = super().get_form_kwargs()
         kwargs.pop("instance", None)  # Remove instance for forms.Form
+        kwargs["veterinarian"] = self.request.user.veterinarian_profile
         return kwargs
 
     def get_success_url(self):
@@ -610,6 +614,7 @@ class LabProtocolCreateCytologyView(
         """Get form kwargs, excluding instance for non-ModelForm."""
         kwargs = super().get_form_kwargs()
         kwargs.pop("instance", None)
+        kwargs["veterinarian"] = self.selected_veterinarian
         return kwargs
 
     def get_success_url(self):
@@ -668,6 +673,7 @@ class LabProtocolCreateHistopathologyView(
         """Get form kwargs, excluding instance for non-ModelForm."""
         kwargs = super().get_form_kwargs()
         kwargs.pop("instance", None)
+        kwargs["veterinarian"] = self.selected_veterinarian
         return kwargs
 
     def get_success_url(self):
@@ -720,6 +726,16 @@ class ProtocolEditView(ProtocolOwnerOrStaffMixin, UpdateView):
     model = Protocol
     form_class = ProtocolEditForm
     template_name = "protocols/protocol_edit.html"
+
+    def get_queryset(self):
+        """Prefetch billing for edit form initials."""
+        return Protocol.objects.select_related(
+            "veterinarian__user",
+            "veterinarian__address",
+            "billing",
+            "cytology_sample",
+            "histopathology_sample",
+        )
 
     def dispatch(self, request, *args, **kwargs):
         """Check if protocol can be edited before processing the request."""

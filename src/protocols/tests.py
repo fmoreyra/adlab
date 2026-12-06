@@ -15,6 +15,7 @@ from accounts.test_helpers import (
     create_test_signature_file,
     ensure_veterinarian_profile_complete,
 )
+from protocols.billing import billing_form_data_from_veterinarian
 from protocols.forms import (
     CytologyProtocolForm,
     HistopathologyProtocolForm,
@@ -26,6 +27,7 @@ from protocols.models import (
     HistopathologySample,
     ProcessingLog,
     Protocol,
+    ProtocolBilling,
     ProtocolStatusHistory,
     Report,
     Slide,
@@ -417,6 +419,7 @@ class CytologyProtocolFormTest(TestCase):
             "sampling_site": "Linfonódulo submandibular izquierdo",
             "number_of_slides": 2,
             "observations": "Se enviaron 2 láminas",
+            **billing_form_data_from_veterinarian(self.veterinarian),
         }
         form = CytologyProtocolForm(data=form_data)
         self.assertTrue(form.is_valid(), form.errors)
@@ -441,6 +444,7 @@ class CytologyProtocolFormTest(TestCase):
             "technique_used": "",
             "sampling_site": "Linfonódulo submandibular",
             "number_of_slides": 2,
+            **billing_form_data_from_veterinarian(self.veterinarian),
         }
         form = CytologyProtocolForm(data=form_data)
         self.assertTrue(form.is_valid(), form.errors)
@@ -472,6 +476,7 @@ class CytologyProtocolFormTest(TestCase):
             "technique_used": "Punción (PAAF)",
             "sampling_site": "Linfonódulo submandibular",
             "number_of_slides": 2,
+            **billing_form_data_from_veterinarian(self.veterinarian),
         }
         form = CytologyProtocolForm(data=form_data)
         self.assertTrue(form.is_valid())
@@ -485,6 +490,8 @@ class CytologyProtocolFormTest(TestCase):
         # Check that cytology sample was created
         self.assertTrue(hasattr(protocol, "cytology_sample"))
         self.assertEqual(protocol.cytology_sample.number_of_slides, 2)
+        billing = ProtocolBilling.objects.get(protocol=protocol)
+        self.assertEqual(billing.full_name, self.veterinarian.get_full_name())
 
 
 class HistopathologyProtocolFormTest(TestCase):
@@ -528,6 +535,7 @@ class HistopathologyProtocolFormTest(TestCase):
             "number_of_containers": 1,
             "preservation": "Formol 10%",
             "observations": "Muestra completa",
+            **billing_form_data_from_veterinarian(self.veterinarian),
         }
         form = HistopathologyProtocolForm(data=form_data)
         self.assertTrue(form.is_valid(), form.errors)
@@ -542,6 +550,7 @@ class HistopathologyProtocolFormTest(TestCase):
             "material_submitted": "Masa de 3x2cm",
             "number_of_containers": 1,
             "preservation": "Formol 10%",
+            **billing_form_data_from_veterinarian(self.veterinarian),
         }
         form = HistopathologyProtocolForm(data=form_data)
         self.assertTrue(form.is_valid())

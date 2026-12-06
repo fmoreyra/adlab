@@ -9,8 +9,9 @@ from django.urls import reverse
 
 from accounts.models import User
 from accounts.test_helpers import create_complete_veterinarian_user
+from protocols.billing import billing_form_data_from_veterinarian
 from protocols.lab_protocol import LAB_PROTOCOL_VET_SESSION_KEY
-from protocols.models import Protocol, ProtocolStatusHistory
+from protocols.models import Protocol, ProtocolBilling, ProtocolStatusHistory
 
 
 class LabProtocolCreateFlowTest(TestCase):
@@ -136,6 +137,7 @@ class LabProtocolCreateFlowTest(TestCase):
             "technique_used": "Punción (PAAF)",
             "sampling_site": "Piel",
             "number_of_slides": 2,
+            **billing_form_data_from_veterinarian(self.verified_vet),
         }
         response = self.client.post(
             reverse("protocols:lab_protocol_create_cytology"),
@@ -150,6 +152,8 @@ class LabProtocolCreateFlowTest(TestCase):
         self.assertEqual(
             protocol.analysis_type, Protocol.AnalysisType.CYTOLOGY
         )
+        billing = ProtocolBilling.objects.get(protocol=protocol)
+        self.assertEqual(billing.full_name, self.verified_vet.get_full_name())
 
         history = ProtocolStatusHistory.objects.filter(protocol=protocol)
         self.assertTrue(
@@ -171,6 +175,7 @@ class LabProtocolCreateFlowTest(TestCase):
             "material_submitted": "Tejido cutáneo",
             "number_of_containers": 1,
             "preservation": "Formol",
+            **billing_form_data_from_veterinarian(self.verified_vet),
         }
         response = self.client.post(
             reverse("protocols:lab_protocol_create_histopathology"),
@@ -184,6 +189,8 @@ class LabProtocolCreateFlowTest(TestCase):
         self.assertEqual(
             protocol.analysis_type, Protocol.AnalysisType.HISTOPATHOLOGY
         )
+        billing = ProtocolBilling.objects.get(protocol=protocol)
+        self.assertEqual(billing.full_name, self.verified_vet.get_full_name())
 
     def test_lab_submits_draft_generates_temporary_code(self):
         """Lab staff can submit a draft and generate temporary code."""

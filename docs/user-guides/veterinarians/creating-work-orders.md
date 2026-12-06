@@ -13,6 +13,8 @@ Una orden de trabajo (work order) es un documento que:
 - **Incluye información de pago**: Anticipos, saldo, estado de pago
 - **Sirve como comprobante**: Para registros contables
 
+> **Nota:** Al crear o editar un protocolo podés definir **Facturar a** (nombre, CUIL/CUIT, domicilio, email, teléfono). Esos datos quedan en el protocolo y se ven en la impresión y en el informe. La orden de trabajo todavía usa sus propios campos de facturación; en una próxima mejora se podrán prellenar desde **Facturar a** del protocolo.
+
 ## 📋 Cuándo crear una orden de trabajo
 
 ### Momentos apropiados

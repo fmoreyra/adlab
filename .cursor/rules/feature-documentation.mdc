@@ -1,0 +1,33 @@
+---
+description: Document non-trivial features across the project docs structure (steps 01–19), not only CHANGELOG
+alwaysApply: true
+---
+
+# Feature documentation (AdLab)
+
+When shipping a **non-trivial feature** (new model, cross-cutting UI, report/PDF/print, workflow change)—not a one-line fix—update documentation in the same pass as the code. Do **not** stop at CHANGELOG + a sentence in one user guide.
+
+## Map to steps 01–19
+
+Living status: `docs/internal/IMPLEMENTATION_STATUS.md`.  
+Historical planning: `docs/internal/archive/planning/main-project-docs/steps/` (do not rewrite history; add a pointer if useful).
+
+Place the feature under the right steps (e.g. protocol fields → 03, reports/PDF → 06, OT/billing sync → 07) and note follow-ups explicitly.
+
+## What to update (checklist)
+
+1. **Technical feature doc** (major): `docs/internal/<FEATURE>.md` in the style of `REPORT_WORKFLOW_AND_SIGNATURE.md` / `PROTOCOL_BILLING.md` — model, migrations, surfaces, tests, out of scope.
+2. **Indexes**: `docs/internal/index.md`; `operations/README.md` if ops-related.
+3. **IMPLEMENTATION_STATUS.md**: affected steps + “Recent Updates”.
+4. **User docs (ES)**: role guides, `workflows/`, FAQ / getting-started when users see the change.
+5. **Specs** if touched (e.g. `docs/internal/reports/pdf-template-spec.md`).
+6. **CHANGELOG.md** `[Unreleased]` with link to the technical doc.
+7. **CLAUDE.md** file locations / models only if architecture entry points change.
+
+Small ops tweaks can use `docs/internal/operations/<topic>.md` instead of a root feature doc.
+
+## Anti-patterns
+
+- Only CHANGELOG / only one user-guide paragraph for a multi-surface feature
+- Treating archived step plans as the living source of truth
+- Omitting Step 07 / OT follow-ups when billing-related work is partial

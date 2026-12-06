@@ -261,6 +261,8 @@ Al finalizar (con firma y responsable asignados):
 2. **Revisar PDF**: Usar *Ver PDF* en el detalle del informe
 3. **Enviar por email**: Paso separado desde *Enviar por email* cuando el informe está *Finalizado*
 
+El detalle del informe y el PDF incluyen, si están cargados, los datos de **Facturar a** del protocolo (nombre, CUIL/CUIT, domicilio, email, teléfono). No se editan desde el informe: vienen del protocolo.
+
 _[Espacio para captura de pantalla: Vista previa del informe PDF generado]_
 
 ## 📊 Gestión de Informes

@@ -34,6 +34,11 @@ Técnica/coloración opcionales y formato corto `TMP-CT-YYMMDD-NNN`.
 
 **When to use**: Formularios de protocolo, etiquetas con código temporal
 
+### Protocol billing («Facturar a»)
+Documentación de feature (no solo ops): [PROTOCOL_BILLING.md](../PROTOCOL_BILLING.md) — Steps 03/06; sync OT pendiente.
+
+**When to use**: Modelo `ProtocolBilling`, create/edit, detalle/impresión, informe HTML+PDF
+
 ### [Veterinarian profile license NULL](./veterinarian-profile-license-null.md)
 Fix de matrícula vacía al completar perfil (IntegrityError en Postgres).
 

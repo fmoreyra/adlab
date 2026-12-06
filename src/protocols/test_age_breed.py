@@ -72,6 +72,8 @@ class ProtocolAgeBreedFormTest(TestCase):
         ensure_veterinarian_profile_complete(self.veterinarian)
 
     def _base_cytology_data(self):
+        from protocols.billing import billing_form_data_from_veterinarian
+
         return {
             "species": "Canino",
             "animal_identification": "Max",
@@ -80,6 +82,7 @@ class ProtocolAgeBreedFormTest(TestCase):
             "technique_used": "Punción (PAAF)",
             "sampling_site": "Linfonódulo",
             "number_of_slides": 1,
+            **billing_form_data_from_veterinarian(self.veterinarian),
         }
 
     def test_cytology_form_composes_age(self):

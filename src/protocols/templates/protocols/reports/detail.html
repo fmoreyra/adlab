@@ -117,6 +117,33 @@
                 <span class="text-sm text-gray-600">Veterinario:</span>
                 <span class="text-sm font-medium">{{ report.veterinarian.get_full_name }}</span>
             </div>
+            {% if protocol.billing %}
+            <div class="col-span-2 border-t pt-4 mt-2">
+                <h3 class="text-sm font-semibold text-gray-900 mb-2">Facturar a</h3>
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div>
+                        <span class="text-gray-600">Nombre:</span>
+                        <span class="font-medium">{{ protocol.billing.full_name }}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600">CUIL/CUIT:</span>
+                        <span class="font-medium font-mono">{{ protocol.billing.cuil_cuit }}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600">Teléfono:</span>
+                        <span class="font-medium">{{ protocol.billing.phone }}</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-600">Email:</span>
+                        <span class="font-medium">{{ protocol.billing.email }}</span>
+                    </div>
+                    <div class="col-span-2">
+                        <span class="text-gray-600">Domicilio:</span>
+                        <span class="font-medium whitespace-pre-wrap">{{ protocol.billing.address }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
             {% if report.laboratory_staff %}
             <div>
                 <span class="text-sm text-gray-600">Profesional:</span>

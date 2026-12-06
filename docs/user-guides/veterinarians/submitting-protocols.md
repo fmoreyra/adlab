@@ -81,14 +81,17 @@ _[Espacio para captura de pantalla: Sección para información de la muestra]_
 2. **Verifica que esté completa** y correcta
 3. **Puedes guardar como borrador** si quieres completarlo después
 
-### Enviar el protocolo
+### Facturar a
+Al crear o editar el protocolo verás la sección **Facturar a** (nombre, CUIL/CUIT, domicilio, email y teléfono). Se prellena con tu perfil; modificala si la factura debe ir a otra persona o institución. Queda guardada con el protocolo y se muestra en el detalle, al imprimir y en el informe.
 
-### Imprimir / guardar en PDF
-En el detalle del protocolo, el botón **Imprimir protocolo** abre la impresión del navegador. Podés imprimir en papel o «Guardar como PDF». Es la copia de lo que remitiste (útil si el laboratorio aún archiva en papel).
+### Enviar el protocolo
 
 1. **Hacer clic en "Enviar Protocolo"**
 2. **El sistema te confirmará** que se envió correctamente
 3. **Recibirás un número de protocolo** para seguimiento
+
+### Imprimir / guardar en PDF
+En el detalle del protocolo, el botón **Imprimir protocolo** abre la impresión del navegador. Podés imprimir en papel o «Guardar como PDF». Es la copia de lo que remitiste (útil si el laboratorio aún archiva en papel), incluyendo **Facturar a**.
 
 _[Espacio para captura de pantalla: Confirmación de que el protocolo fue enviado]_
 

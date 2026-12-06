@@ -3,6 +3,11 @@
 
 Este directorio contiene la documentación detallada de cada paso de implementación del sistema, organizado como módulos funcionales independientes pero interrelacionados.
 
+> **Nota (Dic 2026):** estos docs de planning son históricos. El estado vivo está en
+> [`IMPLEMENTATION_STATUS.md`](../../../IMPLEMENTATION_STATUS.md).
+> Addenda reciente sobre Steps 03/06/07: [`PROTOCOL_BILLING.md`](../../../PROTOCOL_BILLING.md)
+> («Facturar a» / `ProtocolBilling`).
+
 ---
 
 ## 📋 Índice de Pasos

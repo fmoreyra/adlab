@@ -11,11 +11,11 @@ This document provides the current implementation status of all steps in the AdL
 |------|---------|--------|---------|
 | 01 | Authentication System | ✅ Complete | Custom User model, email verify (POST confirm), role-based access, audit logging; MV drafts without admin approval |
 | 02 | Veterinarian Profiles | ✅ Complete | Professional profiles, license validation, address management |
-| 03 | Protocol Submission | ✅ Complete | Cytology/histopathology protocols; temp codes `TMP-*-YYMMDD-NNN`; technique/staining optional |
+| 03 | Protocol Submission | ✅ Complete | Cytology/histopathology protocols; temp codes `TMP-*-YYMMDD-NNN`; technique/staining optional; **Facturar a** (`ProtocolBilling`) en create/edit + detalle/impresión — [PROTOCOL_BILLING.md](PROTOCOL_BILLING.md) |
 | 04 | Sample Reception | ✅ Complete | Protocol numbering, condition assessment, label generation |
 | 05 | Sample Processing & Tracking | ✅ Complete | Cassette/slide registration, processing logs |
-| 06 | Report Generation & PDF Creation | ✅ Complete | Report workflow UI; firma obligatoria **antes** de crear/finalizar/**enviar**/PDF (incluye admin); `can_create_reports` gate; see [REPORT_WORKFLOW_AND_SIGNATURE.md](REPORT_WORKFLOW_AND_SIGNATURE.md) |
-| 07 | Work Order Management | ✅ Complete | Billing, pricing catalog, payment tracking |
+| 06 | Report Generation & PDF Creation | ✅ Complete | Report workflow UI; firma obligatoria **antes** de crear/finalizar/**enviar**/PDF (incluye admin); `can_create_reports` gate; Facturar a en informe HTML + PDF; see [REPORT_WORKFLOW_AND_SIGNATURE.md](REPORT_WORKFLOW_AND_SIGNATURE.md), [PROTOCOL_BILLING.md](PROTOCOL_BILLING.md) |
+| 07 | Work Order Management | ✅ Complete | Billing, pricing catalog, payment tracking; **pendiente**: prefill OT desde `protocol.billing` |
 | 08 | Email Notifications | ✅ Complete | Celery-based email system, notification preferences |
 | 09 | Visual Management Dashboard | ✅ Complete | Role-specific dashboards, real-time statistics |
 | 10 | Reports & Analytics | ✅ Complete | Analytics snapshots, historical data, scheduled calculations |
@@ -76,18 +76,23 @@ This document provides the current implementation status of all steps in the AdL
 - **User Documentation**: Missing (Step 19)
 - **Deployment Guide**: Complete (PRODUCTION_DEPLOYMENT.md)
 
-## Recent Updates (November 2024)
+## Recent Updates
 
-### Step 16 Completed
+### December 2026 — Protocol billing («Facturar a»)
+- New `ProtocolBilling` OneToOne on `Protocol` (migrations `0026` / `0027` backfill)
+- Defaults from veterinarian profile; editable on create/edit (vet + lab delegated create)
+- Structural on protocol detail/print and report HTML + institutional PDF
+- Docs: [PROTOCOL_BILLING.md](PROTOCOL_BILLING.md)
+- Follow-up (Step 07): prefill WorkOrder billing fields from `protocol.billing`
+
+### Step 16 Completed (November 2024)
 - Successfully merged PERSONAL_LAB and HISTOPATOLOGO roles
 - Data migration completed without issues
-- All tests passing (593 total)
 - Dashboard consolidation implemented
 - Granular permission system active
 
 ### Current System Health
-- **Tests**: 593 passing, 0 failing
-- **Migrations**: All applied (latest: 0014_report_histopathologist_optional)
+- **Migrations**: Include `protocols.0026_protocol_billing` / `0027_backfill_protocol_billing`
 - **Docker**: All containers healthy
 - **Performance**: Optimized with proper indexing
 

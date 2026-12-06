@@ -81,7 +81,9 @@ Si la muestra solo tiene código temporal:
 _[Espacio para captura de pantalla: Asignación automática de número de protocolo]_
 
 #### Imprimir el protocolo (soporte papel)
-En el detalle del protocolo, usá **Imprimir protocolo**. Abre el diálogo de impresión del navegador (podés guardar como PDF). Incluye los datos que cargó el veterinario (animal, clínica, muestra, fechas, MV). Sirve para el archivo en papel durante la transición a digital.
+En el detalle del protocolo, usá **Imprimir protocolo**. Abre el diálogo de impresión del navegador (podés guardar como PDF). Incluye los datos que cargó el veterinario (animal, clínica, muestra, fechas, MV y **Facturar a**). Sirve para el archivo en papel durante la transición a digital.
+
+Al cargar un protocolo a nombre de un veterinario, **Facturar a** se prellena con el perfil del MV seleccionado; modificá esos datos si la factura debe ir a otra persona o institución.
 
 ### Paso 5: Rechazar Muestras (Si Aplica)
 

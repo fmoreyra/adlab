@@ -67,6 +67,9 @@ Sí, puedes contactar al laboratorio para consultas o aclaraciones sobre el info
 
 ## 💰 Facturación y Pagos
 
+### ¿Qué es «Facturar a» en el protocolo?
+Al crear o editar un protocolo, la sección **Facturar a** guarda a quién debe facturarse el servicio (nombre, CUIL/CUIT, domicilio, email, teléfono). Se prellena con tu perfil; cambiala si la factura va a otra persona o institución. Esos datos aparecen en el detalle, al imprimir el protocolo y en el informe (pantalla y PDF). Ver: [Enviar protocolos](../user-guides/veterinarians/submitting-protocols.md)
+
 ### ¿Cómo creo una orden de trabajo?
 Desde "Órdenes de Trabajo" puedes seleccionar uno o más protocolos completados y generar una orden de trabajo para facturación. Ver: [Crear órdenes de trabajo](../user-guides/veterinarians/creating-work-orders.md)
 

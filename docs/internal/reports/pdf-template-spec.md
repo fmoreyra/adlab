@@ -40,8 +40,10 @@ Referencia institucional: Word renovado de la facultad
 4. `INFORME HISTOPATOLÓGICO Nº {protocol_number}` o `INFORME CITOLÓGICO Nº …`
    (14pt, negrita, centrado)
 5. Metadatos (12pt): fecha de remisión, material, animal, propietario, MV
-   comitente, fijación (HP), tinción — etiquetas en negrita sutil + valor
-   regular
+   comitente, **Facturar a** (si existe `ProtocolBilling`: nombre, CUIL/CUIT,
+   domicilio, email, teléfono), fijación (HP), tinción — etiquetas en negrita
+   sutil + valor regular. Sin billing se omite el bloque.
+   Ver [PROTOCOL_BILLING.md](../PROTOCOL_BILLING.md).
 6. **RESULTADOS:** macro, micro, cassettes (HP), imágenes, diagnóstico
 7. **OBSERVACIONES:** comentarios, recomendaciones
 8. Firma digital (derecha): imagen + **texto libre completo**
