@@ -703,6 +703,8 @@ class ProtocolViewsTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "protocols/protocol_detail.html")
         self.assertEqual(response.context["protocol"], protocol)
+        self.assertContains(response, "Imprimir protocolo")
+        self.assertContains(response, "window.print()")
 
     def test_protocol_detail_view_with_discrepancies(self):
         """Test protocol detail view displays discrepancies when present."""
@@ -4933,6 +4935,59 @@ class ReportViewsTest(TestCase):
         self.assertEqual(
             response.status_code, 302
         )  # Redirects because draft report has no PDF
+
+    @patch("protocols.views_reports.default_storage")
+    @patch(
+        "protocols.services.pdf_service.PDFGenerationService.persist_report_pdf"
+    )
+    def test_report_pdf_download_for_reception_staff_without_report_permission(
+        self, mock_persist_pdf, mock_storage
+    ):
+        """Lab staff without can_create_reports can download for paper filing."""
+        from accounts.models import LaboratoryStaff
+
+        reception_user = User.objects.create_user(
+            email="reception@example.com",
+            username="reception",
+            password="testpass123",
+            role=User.Role.PERSONAL_LAB,
+            email_verified=True,
+            is_staff=True,
+        )
+        LaboratoryStaff.objects.create(
+            user=reception_user,
+            first_name="Encargado",
+            last_name="Recepcion",
+            license_number="LAB-REC-001",
+            can_create_reports=False,
+            is_active=True,
+            # Onboarding signature required by middleware; not report-author.
+            signature_image=create_test_signature_file("reception_sig.png"),
+        )
+
+        def _persist(report):
+            report.pdf_path = "reports/paper-copy.pdf"
+            report.pdf_hash = "d" * 64
+            report.save(update_fields=["pdf_path", "pdf_hash"])
+            return report.pdf_path, report.pdf_hash
+
+        mock_persist_pdf.side_effect = _persist
+        mock_storage.exists.return_value = True
+        mock_storage.open.return_value = BytesIO(b"%PDF-1.4 paper")
+
+        self.client.login(
+            email="reception@example.com", password="testpass123"
+        )
+        response = self.client.get(
+            reverse(
+                "protocols:report_pdf",
+                kwargs={"pk": self.finalized_report.pk},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        mock_persist_pdf.assert_called_once()
 
     @patch("protocols.emails.queue_email")
     @patch("os.path.exists")

@@ -391,14 +391,21 @@ def build_protocol_report_action_context(user, protocol):
         and latest_report.signer_has_signature()
     )
     can_view_report_detail = bool(
-        is_lab_staff and report_actions_enabled and latest_report is not None
+        is_lab_staff
+        and latest_report is not None
+        and (
+            report_actions_enabled
+            or latest_report.status
+            in (Report.Status.FINALIZED, Report.Status.SENT)
+        )
     )
+    # Any lab staff may download a released report PDF for paper filing,
+    # matching the veterinarian owner CTA (no report-author permission needed).
     can_download_report_pdf = bool(
         latest_report
-        and latest_report.status != Report.Status.DRAFT
+        and latest_report.status
+        in (Report.Status.FINALIZED, Report.Status.SENT)
         and is_lab_staff
-        and report_actions_enabled
-        and latest_report.signer_has_signature()
     )
 
     show_report_workflow = (

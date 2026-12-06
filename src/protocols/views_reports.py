@@ -640,12 +640,9 @@ class ReportPDFView(View):
             )
             return redirect("protocols:protocol_list")
 
-        if request.user.is_lab_staff and user_requires_report_signature(
-            request.user
-        ):
-            messages.error(request, report_signature_required_message())
-            return redirect(get_report_signature_redirect_url())
-
+        # Download/print does not require the viewer's own signature; that
+        # gate applies to create/edit/finalize/send. Lab staff need paper
+        # copies the same way veterinarians download released PDFs.
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request, *args, **kwargs):

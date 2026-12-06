@@ -82,6 +82,10 @@ _[Espacio para captura de pantalla: Sección para información de la muestra]_
 3. **Puedes guardar como borrador** si quieres completarlo después
 
 ### Enviar el protocolo
+
+### Imprimir / guardar en PDF
+En el detalle del protocolo, el botón **Imprimir protocolo** abre la impresión del navegador. Podés imprimir en papel o «Guardar como PDF». Es la copia de lo que remitiste (útil si el laboratorio aún archiva en papel).
+
 1. **Hacer clic en "Enviar Protocolo"**
 2. **El sistema te confirmará** que se envió correctamente
 3. **Recibirás un número de protocolo** para seguimiento

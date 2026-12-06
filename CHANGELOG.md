@@ -22,6 +22,8 @@ Changelog](https://keepachangelog.com/en/1.0.0/).
 - Técnica utilizada (cito) y coloración de portaobjetos (cito/histo) pasan a ser opcionales
 - Registro de slides de histopatología: interfaz en tabla (cassette superior/inferior por fila) en lugar de UI interactiva con Vue.js
 - Citología: portaobjetos creados automáticamente al confirmar recepción (`number_slides_received`); eliminado formulario manual en registro de slides
+- Todo el personal de laboratorio puede **Descargar PDF del informe** finalizado/enviado (soporte en papel), sin permiso «Puede crear informes» ni firma propia para la descarga
+- **Imprimir protocolo** en el detalle (impresión del navegador) para lab y veterinarios: remisión en papel durante la transición digital
 
 ### Fixed
 

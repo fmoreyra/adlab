@@ -67,5 +67,8 @@
 <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 mb-6 text-sm text-gray-600">
     La elaboración de informes requiere el permiso
     <span class="font-medium">«Puede crear informes»</span> en su perfil de personal de laboratorio.
+    {% if can_download_report_pdf %}
+    Puede descargar el PDF del informe finalizado desde el panel de acciones.
+    {% endif %}
 </div>
 {% endif %}

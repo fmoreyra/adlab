@@ -3,11 +3,152 @@
 
 {% block title %}Protocolo {{ protocol.protocol_number|default:protocol.temporary_code|default:"Detalles" }} - Sistema de Laboratorio{% endblock %}
 
+{% block extra_css %}
+<style>
+@page {
+    size: A4;
+    margin: 8mm;
+}
+
+@media print {
+    nav,
+    footer,
+    .fixed,
+    .no-print {
+        display: none !important;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+        color: #111 !important;
+        font-size: 10px !important;
+        line-height: 1.25 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .print-protocol {
+        padding: 0 !important;
+        background: #fff !important;
+        min-height: 0 !important;
+    }
+
+    .print-protocol .print-shell {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* Keep two-column remittance layout on paper */
+    .print-protocol .print-grid {
+        display: grid !important;
+        grid-template-columns: 1.7fr 1fr !important;
+        gap: 6px !important;
+        align-items: start !important;
+    }
+
+    .print-protocol .print-main,
+    .print-protocol .print-side {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+    }
+
+    /* Neutralize Tailwind space-y / large screen paddings */
+    .print-protocol .print-main > * + *,
+    .print-protocol .print-side > * + *,
+    .print-protocol .space-y-6 > :not([hidden]) ~ :not([hidden]),
+    .print-protocol .space-y-4 > :not([hidden]) ~ :not([hidden]),
+    .print-protocol .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+        margin-top: 0 !important;
+    }
+
+    .print-protocol .print-header {
+        margin-bottom: 6px !important;
+    }
+
+    .print-protocol .mb-8 {
+        margin-bottom: 6px !important;
+    }
+
+    .print-protocol .p-6 {
+        padding: 6px 8px !important;
+    }
+
+    .print-protocol .mb-4 {
+        margin-bottom: 4px !important;
+    }
+
+    .print-protocol .pb-2 {
+        padding-bottom: 2px !important;
+    }
+
+    .print-protocol .mt-1,
+    .print-protocol .mt-2 {
+        margin-top: 1px !important;
+    }
+
+    .print-protocol .print-header h1 {
+        font-size: 16px !important;
+        line-height: 1.2 !important;
+        margin: 0 !important;
+    }
+
+    .print-protocol .print-header p {
+        margin-top: 2px !important;
+        font-size: 10px !important;
+    }
+
+    .print-protocol .print-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #9ca3af !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 6px 8px !important;
+    }
+
+    .print-protocol .print-card h2 {
+        font-size: 11px !important;
+        margin: 0 0 4px !important;
+        padding-bottom: 2px !important;
+        border-bottom: 1px solid #d1d5db !important;
+    }
+
+    .print-protocol .print-card dl,
+    .print-protocol .print-card .space-y-3,
+    .print-protocol .print-card .space-y-4 {
+        gap: 2px !important;
+    }
+
+    .print-protocol .print-card dt {
+        font-size: 9px !important;
+        margin: 0 !important;
+    }
+
+    .print-protocol .print-card dd {
+        margin-top: 0 !important;
+        font-size: 10px !important;
+    }
+
+    .print-protocol .print-card .grid {
+        gap: 4px 10px !important;
+    }
+
+    .print-protocol .print-show {
+        display: block !important;
+    }
+}
+</style>
+{% endblock %}
+
 {% block body %}
-<div class="min-h-screen bg-gray-50 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-gray-50 py-8 print-protocol">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 print-shell">
         <!-- Header -->
-        <div class="mb-8">
+        <div class="mb-8 print-header">
             <div class="flex items-center justify-between">
                 <div>
                     <h1 class="text-3xl font-bold text-gray-900">
@@ -23,22 +164,22 @@
                     {% endif %}
                 </div>
                 {% if show_vet_actions and protocol.status == 'draft' %}
-                <p class="text-sm text-gray-500">
+                <p class="text-sm text-gray-500 no-print">
                     Use las acciones del panel lateral para editar o enviar.
                 </p>
                 {% elif show_lab_actions and can_lab_manage_draft %}
-                <p class="text-sm text-gray-500">
+                <p class="text-sm text-gray-500 no-print">
                     Use las acciones del panel lateral para editar o enviar.
                 </p>
                 {% endif %}
             </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 print-grid">
             <!-- Main Content -->
-            <div class="lg:col-span-2 space-y-6">
+            <div class="lg:col-span-2 space-y-6 print-main">
                 <!-- Status Card -->
-                <div class="bg-white shadow-md rounded-lg p-6">
+                <div class="bg-white shadow-md rounded-lg p-6 print-card">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Estado</h2>
                     <div class="flex items-center gap-4">
                         <span class="px-4 py-2 rounded-full text-sm font-semibold
@@ -63,15 +204,19 @@
                 </div>
 
                 {% if show_lab_actions %}
-                    {% include "protocols/_protocol_report_workflow.html" %}
+                    <div class="no-print">
+                        {% include "protocols/_protocol_report_workflow.html" %}
+                    </div>
                 {% endif %}
 
                 {% if can_view_report_images and report_image_count %}
-                    {% include "protocols/_protocol_report_images_preview.html" %}
+                    <div class="no-print">
+                        {% include "protocols/_protocol_report_images_preview.html" %}
+                    </div>
                 {% endif %}
 
                 <!-- Animal Information Card -->
-                <div class="bg-white shadow-md rounded-lg p-6">
+                <div class="bg-white shadow-md rounded-lg p-6 print-card">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Información del Animal</h2>
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
@@ -116,7 +261,7 @@
                 </div>
 
                 <!-- Clinical Information Card -->
-                <div class="bg-white shadow-md rounded-lg p-6">
+                <div class="bg-white shadow-md rounded-lg p-6 print-card">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Información Clínica</h2>
                     <dl class="space-y-4">
                         <div>
@@ -144,7 +289,7 @@
 
                 <!-- Sample Information Card -->
                 {% if sample %}
-                    <div class="bg-white shadow-md rounded-lg p-6">
+                    <div class="bg-white shadow-md rounded-lg p-6 print-card">
                         <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Información de la Muestra</h2>
                         <dl class="space-y-4">
                             {% if protocol.analysis_type == 'cytology' %}
@@ -188,7 +333,7 @@
 
                 <!-- Discrepancies Card (only show if there are discrepancies) -->
                 {% if protocol.discrepancies %}
-                    <div class="bg-white shadow-md rounded-lg p-6 border-l-4 border-orange-400">
+                    <div class="bg-white shadow-md rounded-lg p-6 border-l-4 border-orange-400 print-card">
                         <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2 flex items-center">
                             <svg class="h-5 w-5 text-orange-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                 <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
@@ -229,14 +374,16 @@
                 {% endif %}
 
                 {% if show_protocol_processing %}
-                    {% include "protocols/partials/_protocol_processing_section.html" %}
+                    <div class="no-print">
+                        {% include "protocols/partials/_protocol_processing_section.html" %}
+                    </div>
                 {% endif %}
             </div>
 
             <!-- Sidebar -->
-            <div class="space-y-6">
+            <div class="space-y-6 print-side">
                 <!-- Dates Card -->
-                <div class="bg-white shadow-md rounded-lg p-6">
+                <div class="bg-white shadow-md rounded-lg p-6 print-card">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Fechas Importantes</h2>
                     <dl class="space-y-3">
                         <div>
@@ -260,9 +407,8 @@
                     </dl>
                 </div>
 
-                <!-- Veterinarian Information Card (hidden for owner veterinarians) -->
-                {% if not hide_veterinarian_card %}
-                <div class="bg-white shadow-md rounded-lg p-6">
+                {# Screen: hide for owner vet. Print: always include for paper remittance. #}
+                <div class="bg-white shadow-md rounded-lg p-6 print-card{% if hide_veterinarian_card %} hidden print-show{% endif %}">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Información del Veterinario</h2>
                     <dl class="space-y-3">
                         <div>
@@ -297,10 +443,9 @@
                         {% endif %}
                     </dl>
                 </div>
-                {% endif %}
 
                 <!-- Status Timeline Card -->
-                <div class="bg-white shadow-md rounded-lg p-6">
+                <div class="bg-white shadow-md rounded-lg p-6 no-print">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Historial de Estado</h2>
                     {% if status_history %}
                         <div class="flow-root">
@@ -395,7 +540,7 @@
                 </div>
 
                 <!-- Actions Card -->
-                <div class="bg-white shadow-md rounded-lg p-6">
+                <div class="bg-white shadow-md rounded-lg p-6 no-print">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Acciones</h2>
                     {% include "protocols/_protocol_detail_actions.html" %}
                 </div>

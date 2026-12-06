@@ -1,6 +1,6 @@
 # Firma digital para informes patológicos
 
-Esta guía explica cómo el **personal de laboratorio** con permiso para elaborar informes debe cargar su firma digital antes de crear, finalizar o descargar PDFs.
+Esta guía explica cómo el **personal de laboratorio** con permiso para elaborar informes debe cargar su firma digital antes de crear, finalizar o enviar informes.
 
 **IMPORTANTE: Esta documentación está completamente en español.**
 
@@ -35,9 +35,8 @@ Sin firma, el sistema **no permite**:
 - Crear o editar informes
 - Finalizar un informe
 - **Enviar** el informe por email al veterinario
-- Descargar o ver el PDF
 
-El control se hace **antes** de esas pantallas (redirección a cargar firma), no después de intentar el envío o generar el PDF.
+Descargar o imprimir el PDF de un informe **ya finalizado/enviado** (soporte en papel) está permitido para todo el personal de laboratorio, sin exigir la firma del usuario que descarga. La firma del **profesional asignado al informe** sigue siendo obligatoria para generar el PDF.
 
 Esto evita errores y garantiza que todo informe salga firmado profesionalmente.
 
@@ -79,7 +78,7 @@ Volvé al protocolo en estado **Listo** o a **Informes pendientes** y usá el bl
 |----------|-----------|
 | Detalle del protocolo (lab) | Bloque «Informe patológico» con acciones |
 | Estado de procesamiento | Mismo bloque + enlace al protocolo |
-| Detalle del informe | Botones Editar / Finalizar / Ver PDF (si hay firma) |
+| Detalle del informe | Botones Editar / Finalizar; Ver/Descargar PDF si el informe está firmado |
 | PDF generado | Imagen de firma + datos del profesional **asignado al informe** |
 
 Al **crear** un informe, seleccionás el **personal responsable** en el formulario. Esa persona debe tener firma cargada (puede ser vos u otro colega con permiso).

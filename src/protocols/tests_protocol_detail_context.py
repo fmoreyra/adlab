@@ -94,6 +94,26 @@ class BuildProtocolDetailActionContextTest(TestCase):
         self.assertTrue(context["show_lab_actions"])
         self.assertFalse(context["show_vet_actions"])
 
+    def test_protocol_detail_print_button_visible_for_vet_and_lab(self):
+        """Print protocol CTA is available to veterinarians and lab staff."""
+        from django.test import Client
+        from django.urls import reverse
+
+        client = Client()
+        url = reverse(
+            "protocols:protocol_detail", kwargs={"pk": self.protocol.pk}
+        )
+
+        client.login(email="vet@example.com", password="testpass123")
+        vet_response = client.get(url)
+        self.assertEqual(vet_response.status_code, 200)
+        self.assertContains(vet_response, "Imprimir protocolo")
+
+        client.login(email="staff@example.com", password="testpass123")
+        lab_response = client.get(url)
+        self.assertEqual(lab_response.status_code, 200)
+        self.assertContains(lab_response, "Imprimir protocolo")
+
     def test_staff_draft_protocol_can_manage(self):
         """Lab staff see edit/submit actions on draft protocols."""
         self.protocol.status = Protocol.Status.DRAFT
@@ -188,6 +208,33 @@ class BuildProtocolDetailActionContextTest(TestCase):
 
         self.assertEqual(context["latest_report"].pk, report.pk)
         self.assertTrue(context["can_download_report_pdf"])
+
+    def test_lab_staff_without_report_permission_can_download_released_pdf(
+        self,
+    ):
+        """Reception/processing staff may download finalized report PDFs."""
+        self.laboratory_staff.can_create_reports = False
+        self.laboratory_staff.save(update_fields=["can_create_reports"])
+        report = Report.objects.create(
+            protocol=self.protocol,
+            laboratory_staff=self.laboratory_staff,
+            veterinarian=self.veterinarian,
+            diagnosis="OK",
+            status=Report.Status.FINALIZED,
+            pdf_path="reports/test.pdf",
+        )
+        self.protocol.status = Protocol.Status.REPORT_SENT
+        self.protocol.save(update_fields=["status"])
+
+        context = build_protocol_detail_action_context(
+            self.staff_user, self.protocol
+        )
+
+        self.assertFalse(context["user_can_create_reports"])
+        self.assertFalse(context["show_report_workflow"])
+        self.assertEqual(context["latest_report"].pk, report.pk)
+        self.assertTrue(context["can_download_report_pdf"])
+        self.assertTrue(context["can_view_report_detail"])
 
     def test_protocol_detail_includes_report_images_context(self):
         """Staff with images on draft report can preview and open gallery."""
