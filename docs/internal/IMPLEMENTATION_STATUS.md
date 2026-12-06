@@ -9,9 +9,9 @@ This document provides the current implementation status of all steps in the AdL
 
 | Step | Feature | Status | Details |
 |------|---------|--------|---------|
-| 01 | Authentication System | ✅ Complete | Custom User model, email verification, role-based access, audit logging |
+| 01 | Authentication System | ✅ Complete | Custom User model, email verify (POST confirm), role-based access, audit logging; MV drafts without admin approval |
 | 02 | Veterinarian Profiles | ✅ Complete | Professional profiles, license validation, address management |
-| 03 | Protocol Submission | ✅ Complete | Cytology/histopathology protocols, temporary codes |
+| 03 | Protocol Submission | ✅ Complete | Cytology/histopathology protocols; temp codes `TMP-*-YYMMDD-NNN`; technique/staining optional |
 | 04 | Sample Reception | ✅ Complete | Protocol numbering, condition assessment, label generation |
 | 05 | Sample Processing & Tracking | ✅ Complete | Cassette/slide registration, processing logs |
 | 06 | Report Generation & PDF Creation | ✅ Complete | Report workflow UI; firma obligatoria **antes** de crear/finalizar/**enviar**/PDF (incluye admin); `can_create_reports` gate; see [REPORT_WORKFLOW_AND_SIGNATURE.md](REPORT_WORKFLOW_AND_SIGNATURE.md) |

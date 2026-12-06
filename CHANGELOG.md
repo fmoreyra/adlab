@@ -9,6 +9,7 @@ Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- Confirmación POST en verificación de email (`/accounts/verify-email/<token>/`) para evitar prefetch de filtros de correo
 - Proxy Django para imágenes de informe (`protocol_report_image_file`): el navegador no habla con Garage; se enforzan permisos de vet dueño / lab / admin
 - Texto libre bajo la firma (`signature_affiliation_text`) editable por el personal de lab e incluido en el PDF del informe
 - Preview de la firma actual en `/accounts/lab-staff/signature/` (proxy `lab_staff_signature_file`)
@@ -16,11 +17,16 @@ Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
+- Veterinarios pendientes de habilitación admin pueden **crear/editar borradores**; el gate `is_verified` aplica al **enviar** el protocolo
+- Código temporal: formato `TMP-CT-YYMMDD-NNN` (ej. `TMP-CT-261205-001`); se mantiene prefijo `TMP-`
+- Técnica utilizada (cito) y coloración de portaobjetos (cito/histo) pasan a ser opcionales
 - Registro de slides de histopatología: interfaz en tabla (cassette superior/inferior por fila) en lugar de UI interactiva con Vue.js
 - Citología: portaobjetos creados automáticamente al confirmar recepción (`number_slides_received`); eliminado formulario manual en registro de slides
 
 ### Fixed
 
+- Verificación de email activa la cuenta en un solo save (`is_active`, limpia token, resetea lockout)
+- Alta de veterinario/lab staff: colisión de email/username en transacción → error de formulario (no 500 / sin filas parciales)
 - **Ver PDF** siempre regenera el informe (ya no sirve el archivo cacheado de S3/storage)
 - El texto bajo la firma en el PDF ahora es solo el campo libre (sin anteponer Dr./Dra./Mat.); lab/admin regeneran el PDF al descargar tras editar la firma
 - Personal de laboratorio puede editar/reemplazar su firma digital desde el panel y el perfil (antes redirigía a Mi Perfil o bloqueaba si ya había firma)

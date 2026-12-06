@@ -23,17 +23,23 @@ Checklist para validar el flujo completo de habilitación MV en entorno local o 
 
 1. Cerrar sesión (o usar ventana privada).
 2. Ir a `/accounts/register/` y registrar un veterinario nuevo (email distinto a cuentas existentes).
-3. Verificar el email (link del correo o consola Django si `EMAIL_BACKEND=console`).
+3. Verificar el email:
+   - Abrir el link del correo (o consola Django si `EMAIL_BACKEND=console`).
+   - **Esperado:** página de confirmación; **no** activa solo con el GET.
+   - Clic en «Verificar y activar cuenta» (POST).
+   - **Esperado:** redirect a login + mensaje de éxito; `is_active=True` y `email_verified=True`.
 4. Iniciar sesión con la cuenta nueva.
 5. Completar perfil en `/accounts/veterinarian/complete-profile/` si el middleware lo pide.
 6. Ir al panel (`/dashboard/`).
    - **Esperado:** dashboard accesible; badge «Pendiente de habilitación» en perfil.
 7. Ir a `/accounts/veterinarian/profile/`.
    - **Esperado:** badge «Pendiente de habilitación» (no «Pendiente Verificación»).
-8. Intentar crear protocolo:
-   - Clic en «Nuevo protocolo» o ir directo a `/protocols/select-type/`.
-   - **Esperado:** redirect a `/accounts/veterinarian/pending-approval/` con mensaje de contacto.
-9. Volver al dashboard y confirmar que **sí** puede ver/editar perfil e informes propios (si los hubiera).
+8. Crear protocolo en borrador (aún sin habilitación admin):
+   - Clic en «Nuevo protocolo» o ir a `/protocols/select-type/`.
+   - **Esperado:** formulario accesible; se puede guardar borrador.
+9. Intentar **enviar** el borrador:
+   - **Esperado:** redirect a `/accounts/veterinarian/pending-approval/` con mensaje de contacto (borradores OK; envío bloqueado).
+10. Volver al dashboard y confirmar que **sí** puede ver/editar perfil e informes propios (si los hubiera).
 
 ---
 
@@ -63,12 +69,13 @@ Checklist para validar el flujo completo de habilitación MV en entorno local o 
 
 ---
 
-## 4. MV habilitado — Creación de protocolos
+## 4. MV habilitado — Envío de protocolos
 
 1. Iniciar sesión como el MV recién habilitado.
-2. Ir a `/protocols/select-type/`.
+2. Ir a `/protocols/select-type/` (o abrir un borrador previo).
    - **Esperado:** página de selección HP/CT (sin redirect a pendiente).
-3. Crear un protocolo de citología o histopatología (borrador alcanza).
+3. Crear o abrir un protocolo y **enviarlo**.
+   - **Esperado:** pasa a enviado; código temporal formato `TMP-CT-YYMMDD-NNN` / `TMP-HP-YYMMDD-NNN`.
 4. Ir a `/accounts/veterinarian/profile/`.
    - **Esperado:** badge «✓ Habilitado».
 

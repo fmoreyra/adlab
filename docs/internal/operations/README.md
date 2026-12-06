@@ -24,6 +24,22 @@ Sentry configuration and monitoring setup.
 
 **When to use**: Error tracking, performance monitoring, debugging
 
+### [Veterinarian email verify & drafts](./veterinarian-email-verify-and-drafts.md)
+Verificación de email (POST confirm), creación atómica de cuentas, y borradores sin habilitación admin.
+
+**When to use**: Onboarding MV, debug de verificación, gate `is_verified`
+
+### [Protocol technique & temp codes](./protocol-optional-technique-temp-codes.md)
+Técnica/coloración opcionales y formato corto `TMP-CT-YYMMDD-NNN`.
+
+**When to use**: Formularios de protocolo, etiquetas con código temporal
+
+### [Veterinarian profile license NULL](./veterinarian-profile-license-null.md)
+Fix de matrícula vacía al completar perfil (IntegrityError en Postgres).
+
+### [Lab staff signature edit](./lab-staff-signature-edit.md)
+Edición de firma digital y texto bajo la firma para personal de lab.
+
 ## 🎯 Common Operations
 
 ### Daily Tasks

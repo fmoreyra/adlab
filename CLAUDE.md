@@ -92,7 +92,7 @@ See [docs/internal/PYTHON_DEPENDENCIES.md](docs/internal/PYTHON_DEPENDENCIES.md)
 
 ```
 1. DRAFT → SUBMITTED (veterinarian submits)
-   - System assigns temporary_code (TMP-HP-20241017-001)
+   - System assigns temporary_code (TMP-HP-241017-001)
 
 2. SUBMITTED → RECEIVED (lab staff reception)
    - Assigns protocol_number using ProtocolCounter (HP 24/001)
@@ -132,7 +132,7 @@ with transaction.atomic():
 
 This pattern is used by:
 - `ProtocolCounter` (protocol_number: HP 24/001)
-- `TemporaryCodeCounter` (temporary_code: TMP-HP-20241017-001)
+- `TemporaryCodeCounter` (temporary_code: TMP-HP-241017-001)
 - `WorkOrderCounter` (work_order_number: WO-2024-001)
 
 **Never bypass this pattern** when generating sequential identifiers.

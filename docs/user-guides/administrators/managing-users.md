@@ -106,9 +106,9 @@ Los veterinarios se registran solos:
 1. Página pública **Registrarse** (`/accounts/register/`)
 2. Completan datos profesionales y verifican el email
 3. Completan el perfil veterinario en el primer acceso si falta información
-4. **Un administrador debe habilitar la cuenta** antes de que puedan crear protocolos
+4. **Un administrador debe habilitar la cuenta** antes de que puedan **enviar** protocolos
 
-Hasta la habilitación, el veterinario puede iniciar sesión, completar su perfil y ver sus informes, pero **no puede crear protocolos** de histopatología ni citología.
+Hasta la habilitación, el veterinario puede iniciar sesión, completar su perfil, ver sus informes y **cargar borradores**; no puede **enviar** protocolos al laboratorio.
 
 ---
 
@@ -145,7 +145,7 @@ Al eliminar, debe confirmar con el checkbox «Entiendo que no se puede deshacer�
 
 ### Pantalla de contacto para pendientes
 
-Los veterinarios no habilitados ven una pantalla de contacto al intentar crear un protocolo. El administrador puede editar el contenido en:
+Los veterinarios no habilitados ven una pantalla de contacto al intentar **enviar** un protocolo. El administrador puede editar el contenido en:
 
 `/dashboard/admin/veterinarian-pending/`
 

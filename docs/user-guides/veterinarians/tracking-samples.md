@@ -52,7 +52,7 @@ _[Espacio para captura de pantalla: Página de detalles de un protocolo]_
 
 #### Datos del protocolo
 - **Número de protocolo**: Identificador único (ej: HP 24/001)
-- **Código temporal**: Si aún no tiene número asignado (ej: TMP-HP-20241017-001)
+- **Código temporal**: Si aún no tiene número asignado (ej: `TMP-HP-241017-001`)
 - **Fecha de creación**: Cuándo enviaste el protocolo
 - **Estado actual**: En qué etapa está
 

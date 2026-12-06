@@ -361,13 +361,14 @@ Prioridad operativa: cerrar el gap entre **registro público** y **veterinarios 
 
 ### 11.1 Gate `is_verified` + pantalla de contacto
 
-- **Estado:** ✅ Hecho (Jul 2026)
-- **Objetivo:** `Veterinarian.is_verified` bloquea creación HP/CT y búsqueda lab; MV pendiente ve pantalla de contacto administrable (patrón banner).
+- **Estado:** ✅ Hecho (Jul 2026); **ajuste Dic 2026** — borradores sin habilitación
+- **Objetivo:** `Veterinarian.is_verified` bloquea **envío** de protocolos y búsqueda lab; MV pendiente ve pantalla de contacto administrable (patrón banner).
 - **Implementado:**
-  - `VeterinarianApprovedMixin` en vistas de creación HP/CT
+  - Creación/edición de borradores: `VeterinarianProfileCompleteMixin` (sin exigir `is_verified`)
+  - Envío (SUBMITTED): gate `is_verified` en `ProtocolSubmitView` / `VeterinarianApprovedMixin`
   - Pantalla `/accounts/veterinarian/pending-approval/` + singleton `VeterinarianPendingApprovalSettings`
   - Filtro punto 7: `is_verified=True` en `lab_protocol.py`
-- **Notas / PR:** Ver [VETERINARIAN_APPROVAL_TESTING.md](../VETERINARIAN_APPROVAL_TESTING.md)
+- **Notas / PR:** Ver [VETERINARIAN_APPROVAL_TESTING.md](../VETERINARIAN_APPROVAL_TESTING.md) y [veterinarian-email-verify-and-drafts.md](../operations/veterinarian-email-verify-and-drafts.md)
 
 ### 11.2 Panel admin — Gestión de veterinarios
 
@@ -441,6 +442,7 @@ Usar esta sección para anotar qué ítem se tomó en cada sesión.
 | Jul 2026 | 7.1, 8, 9, 10 | Implementación: carga delegada lab, `animal_category`, edit/delete slides HP, `include_in_pdf`; tests `test_lab_protocol_create`, `test_roadmap_items_8_9_10` |
 | Jul 2026 | 11, 12 (planificación) | Habilitación MV (gate `is_verified`, panel admin, soft delete) + rate limit/CAPTCHA; plan en PLAN_PUNTOS_11_12 |
 | Jul 2026 | 11 | Implementación: gate `VeterinarianApprovedMixin`, panel `/dashboard/admin/veterinarians/`, pantalla contacto, soft delete, filtro lab `is_verified`; tests `test_veterinarian_approval` |
+| Dic 2026 | 11 (ajuste) + auth | Verify email con confirmación POST; borradores MV sin `is_verified`; IntegrityError username en transacción; técnica/coloración opcionales; temp code `TMP-*-YYMMDD-NNN` |
 
 ---
 

@@ -60,7 +60,7 @@ Si ya hay cassettes, el formulario permite agregar solo portaobjetos nuevos.
 
 ### Citología
 
-1. **Recepción:** los portaobjetos se crean **automáticamente** al confirmar la recepción (cantidad recibida + coloración por defecto **Diff-Quick**). Ver [Recibir muestras](receiving-samples.md).
+1. **Recepción:** los portaobjetos se crean **automáticamente** al confirmar la recepción (cantidad recibida; coloración opcional después). Ver [Recibir muestras](receiving-samples.md).
 2. **Procesamiento en banco:** abra el **detalle del protocolo** → sección **«Procesamiento de laboratorio»**.
    - Verá la lista de portaobjetos con un **campo de observaciones opcional** por cada uno (notas de tinción, calidad del extendido, etc.).
    - Complete los campos que necesite (puede dejar algunos vacíos).

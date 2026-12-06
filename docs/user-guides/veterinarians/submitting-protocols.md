@@ -16,12 +16,13 @@ Un protocolo es la información que envías al laboratorio cuando quieres que an
 
 ### Requisito: cuenta habilitada por el laboratorio
 
-Después de registrarte y verificar tu email, un **administrador del laboratorio** debe habilitar tu cuenta antes de que puedas crear protocolos. Hasta entonces:
+Después de registrarte y verificar tu email (confirmá el botón en la página del enlace; no hace falta estar logueado), un **administrador del laboratorio** debe habilitar tu cuenta antes de que puedas **enviar** protocolos. Hasta entonces:
 
 - ✅ Puedes iniciar sesión, completar tu perfil y ver tus informes
-- ❌ No puedes crear protocolos de histopatología ni citología
+- ✅ Puedes **crear y editar borradores** de histopatología y citología
+- ❌ No puedes **enviar** el protocolo al laboratorio hasta estar habilitado
 
-Si intentás crear un protocolo sin estar habilitado, verás una pantalla con instrucciones de contacto al laboratorio.
+Si intentás enviar un protocolo sin estar habilitado, verás una pantalla con instrucciones de contacto al laboratorio.
 
 ### Paso 1: Acceder al sistema
 1. **Abre tu navegador** y ve a la dirección del sistema

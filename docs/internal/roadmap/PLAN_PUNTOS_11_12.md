@@ -32,21 +32,21 @@ Hoy el sistema tiene tres capas de confianza desalineadas:
 |------|-------|-------------------|
 | Verificación de email | `User.email_verified` | Sí — login |
 | Perfil completo | `Veterinarian.is_profile_complete_for_access()` | Sí — uso general (middleware) |
-| Verificación profesional | `Veterinarian.is_verified` | Sí — crear protocolos HP/CT y búsqueda lab |
+| Verificación profesional | `Veterinarian.is_verified` | Sí — **enviar** protocolos HP/CT y búsqueda lab (borradores OK sin habilitar; Dic 2026) |
 
-Cualquier persona puede registrarse en `/accounts/register/` y verificar su email, pero **no opera** hasta que un administrador habilite la cuenta en el panel dedicado.
+Cualquier persona puede registrarse en `/accounts/register/` y verificar su email. Hasta la habilitación admin puede cargar **borradores**; el **envío** y la búsqueda lab requieren `is_verified`.
 
 ---
 
-## 11. Habilitación de veterinarios — ✅ Hecho (Jul 2026)
+## 11. Habilitación de veterinarios — ✅ Hecho (Jul 2026; ajuste Dic 2026)
 
 ### Implementado
 
 | Ítem | Detalle |
 |------|---------|
-| Gate operativo | `VeterinarianApprovedMixin` en creación HP/CT |
+| Gate operativo | Borradores: `VeterinarianProfileCompleteMixin`; envío: `is_verified` en submit / `VeterinarianApprovedMixin` |
 | Filtro lab (punto 7) | `is_verified=True` en `get_enabled_veterinarians_queryset()` |
-| Pantalla MV | `/accounts/veterinarian/pending-approval/` |
+| Pantalla MV | `/accounts/veterinarian/pending-approval/` (al intentar enviar) |
 | Singleton contacto | `VeterinarianPendingApprovalSettings` + caché Redis |
 | Panel admin | `/dashboard/admin/veterinarians/` (Habilitar / Eliminar / Reactivar) |
 | Edición pantalla | `/dashboard/admin/veterinarian-pending/` |
@@ -56,6 +56,7 @@ Cualquier persona puede registrarse en `/accounts/register/` y verificar su emai
 | Soft delete | Sin protocolos → anonimiza email; con protocolos → solo desactiva |
 | Migraciones | `accounts/0009_veterinarian_approval`, `protocols/0024_veterinarian_approval` |
 | Tests | `accounts/test_veterinarian_approval.py` |
+| Ajuste Dic 2026 | Verify email POST confirm; borradores sin `is_verified` — [ops note](../operations/veterinarian-email-verify-and-drafts.md) |
 
 Guía operativa: [managing-users.md](../../user-guides/administrators/managing-users.md).  
 Prueba manual: [VETERINARIAN_APPROVAL_TESTING.md](../VETERINARIAN_APPROVAL_TESTING.md).
@@ -70,7 +71,7 @@ Prueba manual: [VETERINARIAN_APPROVAL_TESTING.md](../VETERINARIAN_APPROVAL_TESTI
 |------|----------|
 | Quién habilita | **Solo administrador** (`User.Role.ADMIN`) |
 | Registro público | **Abierto pero limitado** — puede registrarse y completar perfil; no opera hasta habilitación |
-| Acciones del MV pendiente | **No** puede crear protocolos HP/CT; redirect a pantalla de contacto con el administrador |
+| Acciones del MV pendiente | Puede **borradores**; **no** puede enviar (SUBMITTED) → pantalla de contacto (ajuste Dic 2026) |
 | Matrícula | **Opcional** por diseño; la habilitación no la exige |
 | Herramienta admin | **Vista dedicada** en el panel (no Django Admin) — buscador simple con dos acciones |
 | Eliminación | **Soft delete** con reglas según historial (ver §11.4) |
@@ -86,7 +87,8 @@ Email verificado          → puede iniciar sesión
     ↓
 Perfil completo           → dashboard, ver/editar perfil, ver informes propios
     ↓
-is_verified = True        → puede crear protocolos HP/CT
+is_verified = False       → puede crear/editar borradores
+is_verified = True        → puede enviar protocolos HP/CT
                           → aparece en búsqueda del lab (punto 7)
 ```
 
@@ -100,7 +102,8 @@ is_verified = True        → puede crear protocolos HP/CT
 | Completar / editar perfil | Sí | Sí |
 | Dashboard | Sí (con aviso) | Sí |
 | Ver informes propios | Sí | Sí |
-| Crear protocolo HP/CT | **No** → pantalla pendiente | Sí |
+| Crear / editar borrador HP/CT | Sí (Dic 2026) | Sí |
+| Enviar protocolo (SUBMITTED) | **No** → pantalla pendiente | Sí |
 | Aparecer en búsqueda lab | **No** | Sí |
 
 #### Implementación prevista

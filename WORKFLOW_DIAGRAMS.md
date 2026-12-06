@@ -402,7 +402,7 @@ stateDiagram-v2
     end note
 
     note right of SUBMITTED
-        - Código temporal: TMP-HP-YYYYMMDD-NNN
+        - Código temporal: TMP-HP-YYMMDD-NNN
         - Email confirmación enviado
         - Esperando recepción física
     end note
