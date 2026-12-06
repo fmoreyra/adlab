@@ -224,10 +224,26 @@ class User(AbstractUser):
         return token_age > timedelta(hours=24)
 
     def verify_email(self):
-        """Mark email as verified and invalidate token."""
+        """
+        Mark email as verified and activate the account.
+
+        Clears the one-time token and resets failed login attempts so
+        lockouts from pre-verification login tries do not block access.
+        """
         self.email_verified = True
+        self.is_active = True
         self.email_verification_token = None
-        self.save(update_fields=["email_verified", "email_verification_token"])
+        self.email_verification_sent_at = None
+        self.failed_login_attempts = 0
+        self.save(
+            update_fields=[
+                "email_verified",
+                "is_active",
+                "email_verification_token",
+                "email_verification_sent_at",
+                "failed_login_attempts",
+            ]
+        )
 
     def save(self, *args, **kwargs):
         """

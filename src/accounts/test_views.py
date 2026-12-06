@@ -321,29 +321,30 @@ class AccountsViewsTest(TestCase):
     # ============================================================================
 
     def test_verify_email_view_valid_token(self):
-        """Test email verification with valid token."""
-        # Create unverified user
+        """GET confirms; POST verifies and activates without login."""
         unverified_user = User.objects.create_user(
             email="unverified@example.com",
             username="unverified",
             password="testpass123",
             role=User.Role.VETERINARIO,
             email_verified=False,
+            is_active=False,
         )
-        unverified_user.generate_email_verification_token()
+        token = unverified_user.generate_email_verification_token()
+        url = reverse("accounts:verify_email", kwargs={"token": token})
 
-        response = self.client.get(
-            reverse(
-                "accounts:verify_email",
-                kwargs={"token": unverified_user.email_verification_token},
-            )
-        )
-        self.assertEqual(response.status_code, 302)
-        self.assertRedirects(response, reverse("accounts:login"))
+        get_response = self.client.get(url)
+        self.assertEqual(get_response.status_code, 200)
+        unverified_user.refresh_from_db()
+        self.assertFalse(unverified_user.email_verified)
 
-        # Check that user is now verified
+        post_response = self.client.post(url)
+        self.assertEqual(post_response.status_code, 302)
+        self.assertRedirects(post_response, reverse("accounts:login"))
+
         unverified_user.refresh_from_db()
         self.assertTrue(unverified_user.email_verified)
+        self.assertTrue(unverified_user.is_active)
         self.assertIsNone(unverified_user.email_verification_token)
 
     def test_verify_email_view_invalid_token(self):

@@ -13,13 +13,14 @@ from django.core.files.storage import default_storage
 from django.core.mail import send_mail
 from django.db import IntegrityError, transaction
 from django.http import FileResponse, Http404
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.html import strip_tags
 from django.utils.translation import gettext_lazy as _
+from django.views.decorators.csrf import csrf_protect
 from django.views.generic import (
     CreateView,
     DetailView,
@@ -642,47 +643,73 @@ class ProfileView(LoginRequiredMixin, UpdateView):
         return super().form_valid(form)
 
 
+@method_decorator(csrf_protect, name="dispatch")
 class VerifyEmailView(View):
     """
     Email verification view.
+
+    GET shows a confirmation page (avoids email-scanner prefetch activating
+    the token). POST performs the actual verification. Login is not required.
     """
 
+    template_name = "accounts/verify_email_confirm.html"
+
     def get(self, request, *args, **kwargs):
-        """Handle email verification."""
-        token = self.kwargs.get("token")
+        """Show confirmation page when the token is still valid."""
+        user, error_redirect = self._resolve_token_user(request)
+        if error_redirect:
+            return error_redirect
+
+        return render(
+            request,
+            self.template_name,
+            {"user_name": user.get_full_name() or user.email},
+        )
+
+    def post(self, request, *args, **kwargs):
+        """Activate the account after explicit confirmation."""
+        user, error_redirect = self._resolve_token_user(request)
+        if error_redirect:
+            return error_redirect
+
         auth_service = AuthenticationService()
+        with transaction.atomic():
+            user.verify_email()
+            AuthAuditLog.objects.create(
+                user=user,
+                email=user.email,
+                action=AuthAuditLog.Action.EMAIL_VERIFIED,
+                ip_address=auth_service._get_client_ip(request),
+                user_agent=auth_service._get_user_agent(request),
+            )
 
-        try:
-            user = User.objects.get(email_verification_token=token)
-            if not user.is_verification_token_expired():
-                user.verify_email()
-                user.is_active = True
-                user.save()
+        messages.success(
+            request,
+            _("Email verificado exitosamente. Ya puede iniciar sesión."),
+        )
+        return redirect("accounts:login")
 
-                # Log successful email verification
-                AuthAuditLog.objects.create(
-                    user=user,
-                    email=user.email,
-                    action=AuthAuditLog.Action.EMAIL_VERIFIED,
-                    ip_address=auth_service._get_client_ip(request),
-                    user_agent=auth_service._get_user_agent(request),
-                )
+    def _resolve_token_user(self, request):
+        """
+        Resolve the user for the verification token.
 
-                messages.success(
-                    request,
-                    _(
-                        "Email verificado exitosamente. Ya puede iniciar sesión."
-                    ),
-                )
-                return redirect("accounts:login")
-            else:
-                messages.error(
-                    request, _("El enlace de verificación ha expirado.")
-                )
-                return redirect("accounts:resend_verification")
-        except User.DoesNotExist:
+        Returns:
+            tuple: (user, error_redirect). error_redirect is set on failure.
+        """
+        token = self.kwargs.get("token")
+        user = User.objects.filter(email_verification_token=token).first()
+
+        if not user:
             messages.error(request, _("Enlace de verificación inválido."))
-            return redirect("accounts:login")
+            return None, redirect("accounts:login")
+
+        if user.is_verification_token_expired():
+            messages.error(
+                request, _("El enlace de verificación ha expirado.")
+            )
+            return None, redirect("accounts:resend_verification")
+
+        return user, None
 
 
 @method_decorator(

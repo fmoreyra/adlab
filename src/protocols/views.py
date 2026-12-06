@@ -30,7 +30,7 @@ from reportlab.pdfgen import canvas
 from accounts.mixins import (
     ProtocolOwnerOrStaffMixin,
     StaffRequiredMixin,
-    VeterinarianApprovedMixin,
+    VeterinarianProfileCompleteMixin,
     user_can_view_protocol_processing,
 )
 from accounts.models import Veterinarian
@@ -394,9 +394,9 @@ def _add_protocol_breed_context(context):
 LAB_VET_SEARCH_PAGE_SIZE = 20
 
 
-class ProtocolCreateCytologyView(VeterinarianApprovedMixin, CreateView):
+class ProtocolCreateCytologyView(VeterinarianProfileCompleteMixin, CreateView):
     """
-    Create a new cytology protocol.
+    Create a new cytology protocol (draft; admin approval not required).
     """
 
     form_class = CytologyProtocolForm
@@ -435,9 +435,11 @@ class ProtocolCreateCytologyView(VeterinarianApprovedMixin, CreateView):
         return _add_protocol_breed_context(context)
 
 
-class ProtocolCreateHistopathologyView(VeterinarianApprovedMixin, CreateView):
+class ProtocolCreateHistopathologyView(
+    VeterinarianProfileCompleteMixin, CreateView
+):
     """
-    Create a new histopathology protocol.
+    Create a new histopathology protocol (draft; admin approval not required).
     """
 
     form_class = HistopathologyProtocolForm
@@ -1016,11 +1018,20 @@ class ProtocolSubmitView(ProtocolOwnerOrStaffMixin, View):
     """
     Submit a draft protocol.
     Generates temporary code and changes status to SUBMITTED.
+
+    Veterinarians must be admin-approved before submitting (drafts are OK).
     """
 
     def post(self, request, *args, **kwargs):
         """Handle protocol submission with service integration."""
         protocol = self.get_object()
+
+        if request.user.is_veterinarian:
+            veterinarian = Veterinarian.objects.filter(
+                user=request.user
+            ).first()
+            if veterinarian is None or not veterinarian.is_verified:
+                return redirect("accounts:veterinarian_pending_approval")
 
         try:
             protocol.submit()
@@ -1952,9 +1963,11 @@ class ReceptionConfirmView(StaffRequiredMixin, FormView):
         return redirect(self.get_success_url())
 
 
-class ProtocolSelectTypeView(VeterinarianApprovedMixin, TemplateView):
+class ProtocolSelectTypeView(VeterinarianProfileCompleteMixin, TemplateView):
     """
     Show a page to select the type of protocol to create.
+
+    Draft creation is allowed before admin approval.
     """
 
     template_name = "protocols/protocol_select_type.html"

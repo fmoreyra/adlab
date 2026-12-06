@@ -26,7 +26,7 @@ from protocols.models import EmailLog, Protocol
 
 
 class VeterinarianApprovedMixinTest(TestCase):
-    """Protocol creation requires admin approval."""
+    """Draft creation is open; submit requires admin approval."""
 
     def setUp(self):
         """Create pending and approved veterinarians."""
@@ -48,16 +48,36 @@ class VeterinarianApprovedMixinTest(TestCase):
         )
         self.client = Client()
 
-    def test_pending_veterinarian_redirected_from_protocol_create(self):
-        """Unapproved vet is redirected to pending-approval screen."""
+    def test_pending_veterinarian_can_access_protocol_create(self):
+        """Unapproved vet can open protocol type selection for drafts."""
         self.client.login(email="pending@example.com", password="testpass123")
         response = self.client.get(reverse("protocols:protocol_select_type"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_pending_veterinarian_cannot_submit_protocol(self):
+        """Unapproved vet is blocked when submitting a draft."""
+        protocol = Protocol.objects.create(
+            analysis_type=Protocol.AnalysisType.CYTOLOGY,
+            veterinarian=self.pending_vet,
+            species="Canino",
+            animal_identification="Pendiente",
+            presumptive_diagnosis="Borrador",
+            submission_date=date.today(),
+            status=Protocol.Status.DRAFT,
+        )
+        self.client.login(email="pending@example.com", password="testpass123")
+        response = self.client.post(
+            reverse("protocols:protocol_submit", kwargs={"pk": protocol.pk})
+        )
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
             response.url,
             reverse("accounts:veterinarian_pending_approval"),
         )
+        protocol.refresh_from_db()
+        self.assertEqual(protocol.status, Protocol.Status.DRAFT)
 
     def test_approved_veterinarian_can_access_protocol_create(self):
         """Approved vet can open protocol type selection."""

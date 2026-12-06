@@ -600,15 +600,19 @@ class EmailVerificationTest(TestCase):
         self.assertIsNotNone(self.vet.email_verification_sent_at)
 
     def test_verify_email_method(self):
-        """Test verify_email method."""
+        """Test verify_email method activates and unlocks the account."""
+        self.vet.is_active = False
+        self.vet.failed_login_attempts = 5
+        self.vet.save(update_fields=["is_active", "failed_login_attempts"])
         self.vet.generate_email_verification_token()
         self.assertFalse(self.vet.email_verified)
         self.assertIsNotNone(self.vet.email_verification_token)
 
-        # Verify
         self.vet.verify_email()
 
         self.assertTrue(self.vet.email_verified)
+        self.assertTrue(self.vet.is_active)
+        self.assertEqual(self.vet.failed_login_attempts, 0)
         self.assertIsNone(self.vet.email_verification_token)
 
     def test_token_expiration(self):
@@ -701,22 +705,27 @@ class EmailVerificationTest(TestCase):
         self.assertTrue(response.wsgi_request.user.is_authenticated)
 
     def test_verify_email_view_success(self):
-        """Test successful email verification via URL."""
+        """GET shows confirm page; POST verifies and activates."""
+        self.vet.is_active = False
+        self.vet.save(update_fields=["is_active"])
         token = self.vet.generate_email_verification_token()
+        url = reverse("accounts:verify_email", args=[token])
 
-        response = self.client.get(
-            reverse("accounts:verify_email", args=[token]), follow=True
-        )
+        get_response = self.client.get(url)
+        self.assertEqual(get_response.status_code, 200)
+        self.assertContains(get_response, "Verificar y activar cuenta")
+        self.vet.refresh_from_db()
+        self.assertFalse(self.vet.email_verified)
+        self.assertFalse(self.vet.is_active)
 
-        # Check success message
-        self.assertContains(response, "Email verificado exitosamente")
+        post_response = self.client.post(url, follow=True)
+        self.assertContains(post_response, "Email verificado exitosamente")
 
-        # Check user is verified
         self.vet.refresh_from_db()
         self.assertTrue(self.vet.email_verified)
+        self.assertTrue(self.vet.is_active)
         self.assertIsNone(self.vet.email_verification_token)
 
-        # Check audit log
         log = AuthAuditLog.objects.filter(
             action=AuthAuditLog.Action.EMAIL_VERIFIED,
             email="vet@example.com",

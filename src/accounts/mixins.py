@@ -294,16 +294,16 @@ class ProtocolOwnerOrStaffMixin(LoginRequiredMixin, UserPassesTestMixin):
         )
 
 
-class VeterinarianApprovedMixin(LoginRequiredMixin):
+class VeterinarianProfileCompleteMixin(LoginRequiredMixin):
     """
-    Mixin that requires a complete and admin-approved veterinarian profile.
+    Mixin that requires a complete veterinarian profile.
 
-    Used for protocol creation views. Incomplete profiles redirect to
-    profile completion; unapproved profiles redirect to the pending screen.
+    Used for draft protocol creation/editing. Incomplete profiles redirect
+    to profile completion. Admin approval is NOT required here.
     """
 
     def dispatch(self, request, *args, **kwargs):
-        """Enforce profile completion and admin approval before access."""
+        """Enforce profile completion before access."""
         if not request.user.is_authenticated:
             return super().dispatch(request, *args, **kwargs)
 
@@ -318,14 +318,10 @@ class VeterinarianApprovedMixin(LoginRequiredMixin):
         if not veterinarian.is_profile_complete_for_access():
             return redirect("accounts:complete_profile")
 
-        if not veterinarian.is_verified:
-            return redirect("accounts:veterinarian_pending_approval")
-
         return super().dispatch(request, *args, **kwargs)
 
     def handle_no_permission(self):
         """Handle permission denied for non-veterinarian users."""
-        from django.contrib import messages
         from django.http import HttpResponseForbidden
         from django.template.loader import render_to_string
 
@@ -340,6 +336,32 @@ class VeterinarianApprovedMixin(LoginRequiredMixin):
                 request=self.request,
             )
         )
+
+
+class VeterinarianApprovedMixin(VeterinarianProfileCompleteMixin):
+    """
+    Mixin that requires a complete and admin-approved veterinarian profile.
+
+    Used for actions that leave draft state (e.g. submitting a protocol).
+    Unapproved profiles redirect to the pending-approval screen.
+    """
+
+    def dispatch(self, request, *args, **kwargs):
+        """Enforce admin approval after profile-completion checks."""
+        if request.user.is_authenticated and request.user.is_veterinarian:
+            from accounts.models import Veterinarian
+
+            veterinarian = Veterinarian.objects.filter(
+                user=request.user
+            ).first()
+            if (
+                veterinarian is not None
+                and veterinarian.is_profile_complete_for_access()
+                and not veterinarian.is_verified
+            ):
+                return redirect("accounts:veterinarian_pending_approval")
+
+        return super().dispatch(request, *args, **kwargs)
 
 
 class VeterinarianProfileRequiredMixin(
