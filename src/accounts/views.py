@@ -8,9 +8,10 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.storage import default_storage
 from django.core.mail import send_mail
+from django.db import IntegrityError, transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
@@ -177,15 +178,28 @@ class RegisterView(RateLimitedFormMixin, CreateView):
         return context
 
     def form_valid(self, form):
-        """Process valid registration form."""
-        user = form.save(commit=False)
-        user.is_active = False  # Require email verification
-        user.save()
+        """
+        Process valid registration form.
 
-        # Send verification email using service
+        Creates the user inside a transaction. Uniqueness races become a
+        form error instead of a 500, with no partial account left behind.
+        """
+        try:
+            with transaction.atomic():
+                user = form.save(commit=False)
+                user.is_active = False  # Require email verification
+                user.save()
+                self.object = user
+        except (IntegrityError, ValidationError):
+            form.add_error(
+                "email",
+                _("Este email ya está registrado."),
+            )
+            return self.form_invalid(form)
+
+        # Send verification email outside the DB transaction
         auth_service = AuthenticationService()
         if auth_service.send_verification_email(user, self.request):
-            # Log email verification sent
             AuthAuditLog.objects.create(
                 user=user,
                 email=user.email,
@@ -196,18 +210,21 @@ class RegisterView(RateLimitedFormMixin, CreateView):
             messages.success(
                 self.request,
                 _(
-                    "Registro exitoso. Por favor verifique su email para activar su cuenta."
+                    "Registro exitoso. Por favor verifique su email "
+                    "para activar su cuenta."
                 ),
             )
         else:
             messages.error(
                 self.request,
                 _(
-                    "Error al enviar email de verificación. Contacte al administrador."
+                    "Error al enviar email de verificación. "
+                    "Contacte al administrador."
                 ),
             )
 
-        return super().form_valid(form)
+        # Skip CreateView.form_valid() to avoid a second form.save()
+        return redirect(self.get_success_url())
 
 
 class CreateLaboratoryStaffView(AdminRequiredMixin, FormView):
@@ -225,57 +242,38 @@ class CreateLaboratoryStaffView(AdminRequiredMixin, FormView):
     def form_valid(self, form):
         """Process valid form and create laboratory staff."""
         try:
-            user, lab_staff = form.save()
-            auth_service = AuthenticationService()
+            with transaction.atomic():
+                user, lab_staff = form.save()
+                auth_service = AuthenticationService()
 
-            AuthAuditLog.objects.create(
-                user=user,
-                email=user.email,
-                action=AuthAuditLog.Action.USER_CREATED,
-                ip_address=auth_service._get_client_ip(self.request),
-                user_agent=auth_service._get_user_agent(self.request),
-                details=(
-                    f"Laboratory staff created by {self.request.user.email}"
-                ),
-            )
-
-            if auth_service.send_verification_email(user, self.request):
                 AuthAuditLog.objects.create(
                     user=user,
                     email=user.email,
-                    action=AuthAuditLog.Action.EMAIL_VERIFICATION_SENT,
+                    action=AuthAuditLog.Action.USER_CREATED,
                     ip_address=auth_service._get_client_ip(self.request),
                     user_agent=auth_service._get_user_agent(self.request),
+                    details=(
+                        "Laboratory staff created by "
+                        f"{self.request.user.email}"
+                    ),
                 )
-                verification_note = _(
-                    " Se envió un email de verificación al empleado."
-                )
+        except ValidationError as exc:
+            if hasattr(exc, "error_dict"):
+                for field, errors in exc.error_dict.items():
+                    for error in errors:
+                        form.add_error(field, error)
             else:
-                verification_note = _(
-                    " No se pudo enviar el email de verificación; "
-                    "verifique la configuración SMTP."
-                )
-
-            signature_note = ""
-            if not lab_staff.has_signature():
-                signature_note = _(
-                    " Deberá cargar su firma digital en el primer ingreso."
-                )
-
-            messages.success(
-                self.request,
+                form.add_error(None, exc)
+            return self.form_invalid(form)
+        except IntegrityError:
+            form.add_error(
+                None,
                 _(
-                    "Personal de laboratorio %(name)s creado exitosamente. "
-                    "Email: %(email)s.%(verification)s%(signature)s"
-                )
-                % {
-                    "name": user.get_full_name(),
-                    "email": user.email,
-                    "verification": verification_note,
-                    "signature": signature_note,
-                },
+                    "No se pudo crear la cuenta porque algunos datos "
+                    "ya estaban registrados. Revise email y matrícula."
+                ),
             )
-
+            return self.form_invalid(form)
         except Exception:
             messages.error(
                 self.request,
@@ -285,6 +283,44 @@ class CreateLaboratoryStaffView(AdminRequiredMixin, FormView):
                 ),
             )
             return self.form_invalid(form)
+
+        auth_service = AuthenticationService()
+        if auth_service.send_verification_email(user, self.request):
+            AuthAuditLog.objects.create(
+                user=user,
+                email=user.email,
+                action=AuthAuditLog.Action.EMAIL_VERIFICATION_SENT,
+                ip_address=auth_service._get_client_ip(self.request),
+                user_agent=auth_service._get_user_agent(self.request),
+            )
+            verification_note = _(
+                " Se envió un email de verificación al empleado."
+            )
+        else:
+            verification_note = _(
+                " No se pudo enviar el email de verificación; "
+                "verifique la configuración SMTP."
+            )
+
+        signature_note = ""
+        if not lab_staff.has_signature():
+            signature_note = _(
+                " Deberá cargar su firma digital en el primer ingreso."
+            )
+
+        messages.success(
+            self.request,
+            _(
+                "Personal de laboratorio %(name)s creado exitosamente. "
+                "Email: %(email)s.%(verification)s%(signature)s"
+            )
+            % {
+                "name": user.get_full_name(),
+                "email": user.email,
+                "verification": verification_note,
+                "signature": signature_note,
+            },
+        )
 
         return super().form_valid(form)
 
@@ -770,8 +806,25 @@ class CompleteProfileView(LoginRequiredMixin, FormView):
 
     def form_valid(self, form):
         """Process valid profile completion form."""
-        # Create veterinarian profile and address
-        form.save()
+        try:
+            form.save()
+        except ValidationError as exc:
+            if hasattr(exc, "error_dict"):
+                for field, errors in exc.error_dict.items():
+                    for error in errors:
+                        form.add_error(field, error)
+            else:
+                form.add_error(None, exc)
+            return self.form_invalid(form)
+        except IntegrityError:
+            form.add_error(
+                None,
+                _(
+                    "No se pudo guardar el perfil porque algunos datos "
+                    "ya están registrados. Revise matrícula y DNI."
+                ),
+            )
+            return self.form_invalid(form)
 
         messages.success(self.request, _("Perfil completado exitosamente."))
 

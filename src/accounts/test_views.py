@@ -830,6 +830,40 @@ class CreateLaboratoryStaffViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Este email ya está registrado")
 
+    def test_create_laboratory_staff_rolls_back_user_on_profile_failure(self):
+        """User creation is rolled back if LaboratoryStaff insert fails."""
+        from django.core.exceptions import ValidationError
+        from django.db import IntegrityError
+
+        from accounts.forms import LaboratoryStaffCreationForm
+
+        form = LaboratoryStaffCreationForm(
+            data={
+                "email": "rollback@example.com",
+                "first_name": "Rollback",
+                "last_name": "Test",
+                "password1": "securepass123",
+                "password2": "securepass123",
+                "license_number": "LAB-ROLLBACK",
+            }
+        )
+        self.assertTrue(form.is_valid(), form.errors)
+
+        before_count = User.objects.count()
+        with (
+            patch(
+                "accounts.forms.LaboratoryStaff.objects.create",
+                side_effect=IntegrityError("forced profile failure"),
+            ),
+            self.assertRaises(ValidationError),
+        ):
+            form.save()
+
+        self.assertEqual(User.objects.count(), before_count)
+        self.assertFalse(
+            User.objects.filter(email="rollback@example.com").exists()
+        )
+
     def test_create_laboratory_staff_duplicate_license_number(self):
         """Test creation with duplicate license number fails."""
         existing_user = User.objects.create_user(

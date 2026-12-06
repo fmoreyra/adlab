@@ -3,6 +3,8 @@ import re
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from .models import (
@@ -14,6 +16,18 @@ from .models import (
 )
 from .services.auth_service import AuthenticationService
 from .services.turnstile_service import verify_turnstile_token
+
+
+def _email_already_registered(email: str) -> bool:
+    """
+    Return True if email is already used as User.email or User.username.
+
+    Username is set from email on account creation, so both unique keys
+    must be checked before insert.
+    """
+    return User.objects.filter(
+        Q(email__iexact=email) | Q(username__iexact=email)
+    ).exists()
 
 
 class ResendVerificationEmailForm(forms.Form):
@@ -238,22 +252,36 @@ class VeterinarianRegistrationForm(UserCreationForm):
         return cleaned_data
 
     def clean_email(self):
-        """Validate email is unique."""
+        """Validate email is unique as both email and username."""
         email = self.cleaned_data.get("email")
-        if User.objects.filter(email=email).exists():
+        if not email:
+            return email
+        email = email.lower()
+        if _email_already_registered(email):
             raise ValidationError(_("Este email ya está registrado."))
-        return email.lower()
+        return email
 
     def save(self, commit=True):
-        """Save user with veterinarian role."""
+        """
+        Save user with veterinarian role.
+
+        Uses a transaction so a uniqueness collision rolls back cleanly
+        instead of leaving a partial account.
+        """
         user = super().save(commit=False)
         user.email = self.cleaned_data["email"].lower()
-        user.username = self.cleaned_data[
-            "email"
-        ].lower()  # Use email as username
+        user.username = user.email  # Use email as username
         user.role = User.Role.VETERINARIO
-        if commit:
-            user.save()
+        if not commit:
+            return user
+
+        try:
+            with transaction.atomic():
+                user.save()
+        except IntegrityError as exc:
+            raise ValidationError(
+                {"email": _("Este email ya está registrado.")}
+            ) from exc
         return user
 
 
@@ -439,11 +467,14 @@ class LaboratoryStaffCreationForm(forms.Form):
     )
 
     def clean_email(self):
-        """Validate email is unique."""
+        """Validate email is unique as both email and username."""
         email = self.cleaned_data.get("email")
-        if email and User.objects.filter(email=email).exists():
+        if not email:
+            return email
+        email = email.lower()
+        if _email_already_registered(email):
             raise ValidationError(_("Este email ya está registrado."))
-        return email.lower() if email else email
+        return email
 
     def clean_license_number(self):
         """Validate license number is unique across staff profiles."""
@@ -480,45 +511,59 @@ class LaboratoryStaffCreationForm(forms.Form):
 
     def save(self):
         """
-        Create User account and LaboratoryStaff profile.
+        Create User account and LaboratoryStaff profile atomically.
 
         Returns:
             tuple: (user, laboratory_staff) instances created
+
+        Raises:
+            ValidationError: If a uniqueness collision races past clean_*()
         """
         email = self.cleaned_data["email"].lower()
-        user = User.objects.create_user(
-            email=email,
-            username=email,
-            password=self.cleaned_data["password1"],
-            first_name=self.cleaned_data["first_name"],
-            last_name=self.cleaned_data["last_name"],
-            role=User.Role.PERSONAL_LAB,
-            is_active=True,
-            email_verified=False,
-            is_staff=self.cleaned_data.get("grant_staff_status", False),
-        )
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    email=email,
+                    username=email,
+                    password=self.cleaned_data["password1"],
+                    first_name=self.cleaned_data["first_name"],
+                    last_name=self.cleaned_data["last_name"],
+                    role=User.Role.PERSONAL_LAB,
+                    is_active=True,
+                    email_verified=False,
+                    is_staff=self.cleaned_data.get(
+                        "grant_staff_status", False
+                    ),
+                )
 
-        laboratory_staff = LaboratoryStaff.objects.create(
-            user=user,
-            first_name=self.cleaned_data["first_name"],
-            last_name=self.cleaned_data["last_name"],
-            license_number=self.cleaned_data["license_number"],
-            position=self.cleaned_data.get("position", ""),
-            specialty=self.cleaned_data.get("specialty", ""),
-            phone_number=self.cleaned_data.get("phone_number", ""),
-            signature_image=self.cleaned_data.get("signature_image"),
-            signature_affiliation_text=self.cleaned_data.get(
-                "signature_affiliation_text",
-                "",
-            )
-            or (
-                "Laboratorio de Anatomía Patológica\n"
-                "Facultad de Ciencias Veterinarias"
-            ),
-            can_create_reports=self.cleaned_data.get(
-                "can_create_reports", False
-            ),
-        )
+                laboratory_staff = LaboratoryStaff.objects.create(
+                    user=user,
+                    first_name=self.cleaned_data["first_name"],
+                    last_name=self.cleaned_data["last_name"],
+                    license_number=self.cleaned_data["license_number"],
+                    position=self.cleaned_data.get("position", ""),
+                    specialty=self.cleaned_data.get("specialty", ""),
+                    phone_number=self.cleaned_data.get("phone_number", ""),
+                    signature_image=self.cleaned_data.get("signature_image"),
+                    signature_affiliation_text=self.cleaned_data.get(
+                        "signature_affiliation_text",
+                        "",
+                    )
+                    or (
+                        "Laboratorio de Anatomía Patológica\n"
+                        "Facultad de Ciencias Veterinarias"
+                    ),
+                    can_create_reports=self.cleaned_data.get(
+                        "can_create_reports", False
+                    ),
+                )
+        except IntegrityError as exc:
+            raise ValidationError(
+                _(
+                    "No se pudo crear la cuenta porque algunos datos "
+                    "ya están registrados. Revise email y matrícula."
+                )
+            ) from exc
 
         return user, laboratory_staff
 
@@ -1108,31 +1153,45 @@ class VeterinarianProfileCompleteForm(forms.Form):
         return cuil_cuit
 
     def save(self):
-        """Create veterinarian profile and address."""
-        # Create veterinarian profile
-        veterinarian = Veterinarian.objects.create(
-            user=self.user,
-            first_name=self.cleaned_data["first_name"],
-            last_name=self.cleaned_data["last_name"],
-            license_number=self.cleaned_data.get("license_number") or None,
-            dni=self.cleaned_data.get("dni") or None,
-            cuil_cuit=self.cleaned_data["cuil_cuit"],
-            phone=self.cleaned_data["phone"],
-            email=self.user.email,
-        )
+        """
+        Create veterinarian profile and address atomically.
 
-        # Create address
-        Address.objects.create(
-            veterinarian=veterinarian,
-            province=self.cleaned_data["province"],
-            locality=self.cleaned_data["locality"],
-            street=self.cleaned_data["street"],
-            number=self.cleaned_data["number"],
-            floor=self.cleaned_data.get("floor", ""),
-            apartment=self.cleaned_data.get("apartment", ""),
-            postal_code=self.cleaned_data.get("postal_code", ""),
-            notes=self.cleaned_data.get("notes", ""),
-        )
+        Raises:
+            ValidationError: If a uniqueness constraint fails after clean_*()
+        """
+        try:
+            with transaction.atomic():
+                veterinarian = Veterinarian.objects.create(
+                    user=self.user,
+                    first_name=self.cleaned_data["first_name"],
+                    last_name=self.cleaned_data["last_name"],
+                    license_number=(
+                        self.cleaned_data.get("license_number") or None
+                    ),
+                    dni=self.cleaned_data.get("dni") or None,
+                    cuil_cuit=self.cleaned_data["cuil_cuit"],
+                    phone=self.cleaned_data["phone"],
+                    email=self.user.email,
+                )
+
+                Address.objects.create(
+                    veterinarian=veterinarian,
+                    province=self.cleaned_data["province"],
+                    locality=self.cleaned_data["locality"],
+                    street=self.cleaned_data["street"],
+                    number=self.cleaned_data["number"],
+                    floor=self.cleaned_data.get("floor", ""),
+                    apartment=self.cleaned_data.get("apartment", ""),
+                    postal_code=self.cleaned_data.get("postal_code", ""),
+                    notes=self.cleaned_data.get("notes", ""),
+                )
+        except IntegrityError as exc:
+            raise ValidationError(
+                _(
+                    "No se pudo guardar el perfil porque algunos datos "
+                    "ya están registrados. Revise matrícula y DNI."
+                )
+            ) from exc
 
         return veterinarian
 

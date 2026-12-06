@@ -363,6 +363,38 @@ class RegistrationViewTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "ya está registrado")
 
+    def test_register_duplicate_username_without_matching_email(self):
+        """
+        Registration fails cleanly when username (email) is already taken.
+
+        Covers the IntegrityError path where email and username diverge on
+        an existing account: no 500, no second user created.
+        """
+        User.objects.create_user(
+            email="other-account@example.com",
+            username="veterinariodeprueba@gmail.com",
+            password="testpass123",
+        )
+
+        before_count = User.objects.count()
+        response = self.client.post(
+            reverse("accounts:register"),
+            {
+                "email": "veterinariodeprueba@gmail.com",
+                "first_name": "Test",
+                "last_name": "User",
+                "password1": "secure123pass",
+                "password2": "secure123pass",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ya está registrado")
+        self.assertEqual(User.objects.count(), before_count)
+        self.assertFalse(
+            User.objects.filter(email="veterinariodeprueba@gmail.com").exists()
+        )
+
     def test_register_password_mismatch(self):
         """Test registration with password mismatch fails."""
         response = self.client.post(
