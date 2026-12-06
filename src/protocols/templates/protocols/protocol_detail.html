@@ -148,10 +148,12 @@
                         <h2 class="text-lg font-semibold text-gray-900 mb-4 border-b pb-2">Información de la Muestra</h2>
                         <dl class="space-y-4">
                             {% if protocol.analysis_type == 'cytology' %}
+                                {% if sample.technique_used %}
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500">Técnica Utilizada</dt>
                                     <dd class="mt-1 text-sm text-gray-900">{{ sample.technique_used }}</dd>
                                 </div>
+                                {% endif %}
                                 <div>
                                     <dt class="text-sm font-medium text-gray-500">Sitio de Muestreo</dt>
                                     <dd class="mt-1 text-sm text-gray-900">{{ sample.sampling_site }}</dd>

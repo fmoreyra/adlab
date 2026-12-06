@@ -1726,7 +1726,7 @@ class SampleRegistrationView(StaffRequiredMixin, View):
                 {
                     "cassette_refs": cassette_refs,
                     "tecnica_coloracion": request.POST.get(
-                        f"slide_{index}_coloracion", "Hematoxilina-Eosina"
+                        f"slide_{index}_coloracion", ""
                     ),
                     "observaciones": row_observaciones or general_comments,
                 }
@@ -1768,7 +1768,7 @@ class SampleRegistrationView(StaffRequiredMixin, View):
                     "cassette_ids": cassette_ids,
                     "tecnica_coloracion": request.POST.get(
                         f"existing_slide_{slide_pk}_coloracion",
-                        "Hematoxilina-Eosina",
+                        "",
                     ),
                     "observaciones": request.POST.get(
                         f"existing_slide_{slide_pk}_observaciones",

@@ -247,13 +247,12 @@ class ProtocolReceptionService:
             return
 
         slides_to_create = slides_count - existing_count
-        default_staining = "Diff-Quick"
 
         for _slide_index in range(slides_to_create):
             slide = Slide.objects.create(
                 protocol=protocol,
                 cytology_sample=protocol.cytology_sample,
-                tecnica_coloracion=default_staining,
+                tecnica_coloracion="",
                 observaciones=_("Registrado automáticamente en recepción"),
                 estado=Slide.Status.PENDIENTE,
             )

@@ -300,7 +300,7 @@ class InstitutionalReportPDFTests(TestCase):
         self.assertNotIn("INFORME HISTOPATOL", context.report_title)
         self.assertIsNone(context.preservation_line)
         self.assertIn("Masa abdominal", context.material_line)
-        self.assertIn("Diff-Quick", context.staining_line)
+        self.assertIsNone(context.staining_line)
 
     def test_pdf_requires_signature(self):
         """Unsigned reports cannot be exported to PDF."""

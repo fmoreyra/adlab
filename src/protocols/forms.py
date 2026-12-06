@@ -401,6 +401,7 @@ class CytologyProtocolForm(ProtocolAgeBreedMixin, forms.Form):
     technique_used = forms.ChoiceField(
         label=_("Técnica Utilizada"),
         choices=CYTOLOGY_TECHNIQUE_CHOICES,
+        required=False,
         widget=forms.Select(
             attrs={
                 "class": "block w-full h-10 px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 bg-white"
@@ -446,10 +447,10 @@ class CytologyProtocolForm(ProtocolAgeBreedMixin, forms.Form):
         return species
 
     def clean_technique_used(self):
-        """Validate technique selection."""
-        technique = self.cleaned_data.get("technique_used")
+        """Normalize technique selection; empty is allowed."""
+        technique = self.cleaned_data.get("technique_used") or ""
         if not technique:
-            raise ValidationError(_("Por favor seleccione una técnica"))
+            return ""
         return CYTOLOGY_TECHNIQUE_LEGACY_ALIASES.get(technique, technique)
 
     def save(self, veterinarian, commit=True):
@@ -491,7 +492,7 @@ class CytologyProtocolForm(ProtocolAgeBreedMixin, forms.Form):
             CytologySample.objects.create(
                 protocol=protocol,
                 veterinarian=veterinarian,
-                technique_used=self.cleaned_data["technique_used"],
+                technique_used=self.cleaned_data.get("technique_used", ""),
                 sampling_site=self.cleaned_data["sampling_site"],
                 number_of_slides=self.cleaned_data["number_of_slides"],
                 observations=self.cleaned_data.get("observations", ""),
@@ -787,6 +788,7 @@ class CytologySampleEditForm(forms.ModelForm):
     technique_used = forms.ChoiceField(
         label=_("Técnica Utilizada"),
         choices=CYTOLOGY_TECHNIQUE_CHOICES,
+        required=False,
         widget=forms.Select(
             attrs={
                 "class": "block w-full h-10 px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 bg-white"
@@ -822,10 +824,10 @@ class CytologySampleEditForm(forms.ModelForm):
         }
 
     def clean_technique_used(self):
-        """Validate technique selection."""
-        technique = self.cleaned_data.get("technique_used")
+        """Normalize technique selection; empty is allowed."""
+        technique = self.cleaned_data.get("technique_used") or ""
         if not technique:
-            raise ValidationError(_("Por favor seleccione una técnica"))
+            return ""
         return CYTOLOGY_TECHNIQUE_LEGACY_ALIASES.get(technique, technique)
 
 
@@ -1271,7 +1273,9 @@ class SlideForm(forms.ModelForm):
             "tecnica_coloracion": forms.TextInput(
                 attrs={
                     "class": "block w-full h-10 px-3 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200",
-                    "placeholder": _("Ej: Hematoxilina-Eosina, PAS, Masson"),
+                    "placeholder": _(
+                        "Ej: Hematoxilina-Eosina, PAS, Masson (opcional)"
+                    ),
                 }
             ),
             "observaciones": forms.Textarea(
@@ -1281,6 +1285,11 @@ class SlideForm(forms.ModelForm):
                 }
             ),
         }
+
+    def __init__(self, *args, **kwargs):
+        """Make staining technique optional."""
+        super().__init__(*args, **kwargs)
+        self.fields["tecnica_coloracion"].required = False
 
 
 class CytologySlideForm(forms.Form):
@@ -1302,11 +1311,11 @@ class CytologySlideForm(forms.Form):
     tecnica_coloracion = forms.CharField(
         label=_("Técnica de coloración"),
         max_length=200,
-        initial="Diff-Quick",
+        required=False,
         widget=forms.TextInput(
             attrs={
                 "class": "block w-full h-10 px-3 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200",
-                "placeholder": _("Ej: Diff-Quick, Papanicolau"),
+                "placeholder": _("Ej: Diff-Quick, Papanicolau (opcional)"),
             }
         ),
     )
@@ -1341,11 +1350,13 @@ class HistopathologySlideForm(forms.Form):
     tecnica_coloracion = forms.CharField(
         label=_("Técnica de coloración"),
         max_length=200,
-        initial="Hematoxilina-Eosina",
+        required=False,
         widget=forms.TextInput(
             attrs={
                 "class": "block w-full h-10 px-3 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200",
-                "placeholder": _("Ej: Hematoxilina-Eosina, PAS, Masson"),
+                "placeholder": _(
+                    "Ej: Hematoxilina-Eosina, PAS, Masson (opcional)"
+                ),
             }
         ),
     )

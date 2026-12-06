@@ -51,7 +51,7 @@ class Protocol(models.Model):
         blank=True,
         db_index=True,
         help_text=_(
-            "Código de seguimiento pre-recepción (ej: TMP-CT-20241010-456)"
+            "Código de seguimiento pre-recepción (ej: TMP-CT-241010-456)"
         ),
     )
     protocol_number = models.CharField(
@@ -225,7 +225,7 @@ class Protocol(models.Model):
     def generate_temporary_code(self):
         """
         Generate unique temporary tracking code using atomic counter.
-        Format: TMP-{TYPE}-{YYYYMMDD}-{ID}
+        Format: TMP-{TYPE}-{YYMMDD}-{ID}
 
         Returns:
             str: Generated temporary code
@@ -370,7 +370,9 @@ class CytologySample(models.Model):
     technique_used = models.CharField(
         _("técnica utilizada"),
         max_length=200,
-        help_text=_("Ej: Punción (PAAF), hisopado, raspado, etc."),
+        blank=True,
+        default="",
+        help_text=_("Ej: Punción (PAAF), hisopado, raspado, etc. (opcional)"),
     )
     sampling_site = models.CharField(
         _("sitio de muestreo"),
@@ -1188,13 +1190,13 @@ class TemporaryCodeCounter(models.Model):
             counter.last_number += 1
             counter.save()
 
-            # Format temporary code
+            # Format temporary code: TMP-CT-261205-001
             type_prefix = (
                 "CT"
                 if analysis_type == Protocol.AnalysisType.CYTOLOGY
                 else "HP"
             )
-            date_str = date_obj.strftime("%Y%m%d")
+            date_str = date_obj.strftime("%y%m%d")
             formatted_number = (
                 f"TMP-{type_prefix}-{date_str}-{counter.last_number:03d}"
             )
@@ -1634,8 +1636,9 @@ class Slide(models.Model):
     tecnica_coloracion = models.CharField(
         _("técnica de coloración"),
         max_length=200,
-        default="Hematoxilina-Eosina",
-        help_text=_("Técnica de coloración utilizada"),
+        blank=True,
+        default="",
+        help_text=_("Técnica de coloración utilizada (opcional)"),
     )
     fecha_montaje = models.DateTimeField(
         _("fecha de montaje"),

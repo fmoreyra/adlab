@@ -163,10 +163,7 @@ def _resolve_staining_summary(protocol: Protocol) -> str:
     if techniques:
         return ", ".join(techniques)
 
-    if protocol.analysis_type == Protocol.AnalysisType.CYTOLOGY:
-        return "Diff-Quick"
-
-    return "Hematoxilina-Eosina"
+    return ""
 
 
 def _build_animal_line(protocol: Protocol) -> str:
@@ -252,7 +249,7 @@ def build_report_context(report) -> ReportPDFContext:
     material_line = f"Material remitido: {material}." if material else None
 
     staining = _resolve_staining_summary(protocol)
-    staining_line = f"Tinción realizada: {staining}."
+    staining_line = f"Tinción realizada: {staining}." if staining else None
 
     return ReportPDFContext(
         report_title=report_title,

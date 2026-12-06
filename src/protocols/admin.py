@@ -1110,7 +1110,7 @@ class TemporaryCodeCounterAdmin(admin.ModelAdmin):
             if obj.analysis_type == Protocol.AnalysisType.CYTOLOGY
             else "HP"
         )
-        date_str = obj.date.strftime("%Y%m%d")
+        date_str = obj.date.strftime("%y%m%d")
         next_num = obj.last_number + 1
         formatted_text = f"<strong>Next code: TMP-{prefix}-{date_str}-{next_num:03d}</strong>"
         return mark_safe(formatted_text)

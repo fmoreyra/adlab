@@ -86,7 +86,8 @@ class ProtocolModelTest(TestCase):
         )
         code = protocol.generate_temporary_code()
         self.assertIn("TMP-CT-", code)
-        self.assertIn(date.today().strftime("%Y%m%d"), code)
+        self.assertIn(date.today().strftime("%y%m%d"), code)
+        self.assertRegex(code, r"^TMP-CT-\d{6}-\d{3}$")
 
     def test_protocol_submit(self):
         """Test submitting a protocol."""
@@ -429,6 +430,22 @@ class CytologyProtocolFormTest(TestCase):
             if value
         ]
         self.assertIn("Punción (PAAF)", choice_values)
+
+    def test_cytology_form_technique_optional(self):
+        """Technique used is optional on cytology create."""
+        form_data = {
+            "species": "Canino",
+            "animal_identification": "Max",
+            "presumptive_diagnosis": "Sospecha de linfoma",
+            "submission_date": date.today(),
+            "technique_used": "",
+            "sampling_site": "Linfonódulo submandibular",
+            "number_of_slides": 2,
+        }
+        form = CytologyProtocolForm(data=form_data)
+        self.assertTrue(form.is_valid(), form.errors)
+        protocol = form.save(veterinarian=self.veterinarian)
+        self.assertEqual(protocol.cytology_sample.technique_used, "")
 
     def test_cytology_form_missing_required_fields(self):
         """Test cytology form with missing required fields."""
@@ -2317,10 +2334,7 @@ class ProcessingViewsTest(TestCase):
         self.assertEqual(error, "")
         self.assertEqual(protocol.slides.count(), 3)
         self.assertTrue(
-            all(
-                s.tecnica_coloracion == "Diff-Quick"
-                for s in protocol.slides.all()
-            )
+            all(s.tecnica_coloracion == "" for s in protocol.slides.all())
         )
 
     # TODO: Fix this test - only 1 slide is being created instead of 2

@@ -140,7 +140,8 @@
               <td class="px-3 py-2 align-top">
                 <input type="text"
                        name="existing_slide_{{ slide.id }}_coloracion"
-                       value="{{ slide.tecnica_coloracion|default:'Hematoxilina-Eosina' }}"
+                       value="{{ slide.tecnica_coloracion }}"
+                       placeholder="Opcional"
                        class="w-full p-2 border border-gray-300 rounded-md text-sm">
               </td>
               <td class="px-3 py-2 align-top">
@@ -267,7 +268,8 @@
     <td class="px-3 py-3 text-sm font-medium text-gray-700 row-number">1</td>
     <td class="px-3 py-3 cassette-checkboxes text-sm"></td>
     <td class="px-3 py-3">
-      <input type="text" data-slide-field="coloracion" value="Hematoxilina-Eosina"
+      <input type="text" data-slide-field="coloracion" value=""
+             placeholder="Opcional"
              class="w-full p-2 border border-gray-300 rounded-md text-sm">
     </td>
     <td class="px-3 py-3">
