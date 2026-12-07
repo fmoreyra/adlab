@@ -642,6 +642,7 @@ class ProtocolViewsTest(TestCase):
             "technique_used": "Punción (PAAF)",
             "sampling_site": "Linfonódulo submandibular",
             "number_of_slides": 2,
+            **billing_form_data_from_veterinarian(self.veterinarian),
         }
         response = self.client.post(
             reverse("protocols:protocol_create_cytology"),
@@ -670,6 +671,7 @@ class ProtocolViewsTest(TestCase):
             "material_submitted": "Masa de 3x2cm",
             "number_of_containers": 1,
             "preservation": "Formol 10%",
+            **billing_form_data_from_veterinarian(self.veterinarian),
         }
         response = self.client.post(
             reverse("protocols:protocol_create_histopathology"),
@@ -6580,7 +6582,9 @@ class ProtocolDetailVeterinarianInfoTest(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Enviar protocolo")
-        self.assertNotContains(response, "Información del Veterinario")
+        # Vet card is print-only for owners (hidden + print-show).
+        self.assertContains(response, "hidden print-show")
+        self.assertContains(response, "Información del Veterinario")
 
     def test_protocol_detail_vet_submitted_shows_temp_code(self):
         """Veterinarian sees temporary code guidance when submitted."""

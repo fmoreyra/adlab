@@ -417,6 +417,7 @@ class NotificationViewIntegrationTestCase(TestCase):
             license_number="MP-12345",
             phone="+54 341 1234567",
             email="vet@example.com",
+            is_verified=True,
         )
         ensure_veterinarian_profile_complete(self.veterinarian)
 

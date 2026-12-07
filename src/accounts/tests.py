@@ -1476,6 +1476,7 @@ class VeterinarianProfileEditViewTest(TestCase):
             last_name="Pérez",
             license_number="MP-77777",
             cuil_cuit="20-12345678-9",
+            dni="30111222",
             phone="+54 342 1234567",
             email="vet@example.com",
         )
@@ -1506,6 +1507,7 @@ class VeterinarianProfileEditViewTest(TestCase):
             "last_name": "Pérez",
             "license_number": "MP-77777",  # Keep same license number (editing)
             "cuil_cuit": "20-12345678-9",
+            "dni": "30111222",
             "phone": "+54 342 9999999",  # Changed
             "email": "vet@example.com",
             "province": "Santa Fe",

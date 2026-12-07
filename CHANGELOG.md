@@ -16,6 +16,13 @@ Changelog](https://keepachangelog.com/en/1.0.0/).
 - Preview de la firma actual en `/accounts/lab-staff/signature/` (proxy `lab_staff_signature_file`)
 - `setuptools` Python dependency since Docker recently removed this from the official Python image
 
+### Security
+
+- Django **5.2.14 → 5.2.20** (LTS; parches XSS, cache poisoning, SQLi en lookups, etc.)
+- Gunicorn **23.0.0 → 27.0.1** (request smuggling / DoS CVEs)
+- Pillow **≥13**, sqlparse **≥0.5.6**, cryptography **≥50**, certifi/urllib3/setuptools actualizados
+- JS: Tailwind **4.3.5**, htmx **2.0.11**, pusher-js **8.6.0**; resolutions para `nanoid`/`tar`/`source-map-js` (audit: 42 → 1 moderate en imagemin)
+
 ### Changed
 
 - Veterinarios pendientes de habilitación admin pueden **crear/editar borradores**; el gate `is_verified` aplica al **enviar** el protocolo
