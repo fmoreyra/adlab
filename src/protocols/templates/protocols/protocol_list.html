@@ -136,7 +136,7 @@
                                                  {% elif protocol.status == 'processing' or protocol.status == 'ready' %}bg-purple-100 text-purple-800
                                                  {% elif protocol.status == 'report_sent' %}bg-green-100 text-green-800
                                                  {% else %}bg-gray-100 text-gray-800{% endif %}">
-                                        {% if user.is_veterinarian %}
+                                        {% if use_veterinarian_status_labels %}
                                             {{ protocol.get_veterinarian_status_display }}
                                         {% else %}
                                             {{ protocol.get_status_display }}

@@ -52,6 +52,7 @@ This directory contains technical documentation for developers, DevOps engineers
 - [**REPORT_WORKFLOW_AND_SIGNATURE.md**](REPORT_WORKFLOW_AND_SIGNATURE.md) - Bloque de informe en protocolo/procesamiento, permiso `can_create_reports` y firma digital obligatoria para PDF
 - [**PROTOCOL_BILLING.md**](PROTOCOL_BILLING.md) - Sección «Facturar a» (`ProtocolBilling`): defaults del vet, detalle/impresión e informe HTML+PDF (Steps 03/06; OT Step 07 pendiente)
 - [**FULL_ADMIN_MULTI_PROFILE.md**](FULL_ADMIN_MULTI_PROFILE.md) - Admin completo (Lab+Vet), modos de trabajo y promoción Django Admin (Steps 01/02/03)
+- [**LAB_STAFF_VET_PROFILE.md**](LAB_STAFF_VET_PROFILE.md) - Personal de lab con perfil Veterinarian vinculado + modos lab/vet (Steps 01/02/03/16)
 - [**DASHBOARD_ANNOUNCEMENT.md**](DASHBOARD_ANNOUNCEMENT.md) - Banner de comunicación en dashboards (admin, Markdown, caché Redis, notificaciones in-app)
 - [**VETERINARIAN_APPROVAL_TESTING.md**](VETERINARIAN_APPROVAL_TESTING.md) - Prueba manual del punto 11 (habilitación de veterinarios)
 - [**operations/veterinarian-email-verify-and-drafts.md**](operations/veterinarian-email-verify-and-drafts.md) - Verify email POST + borradores sin habilitación (Dic 2026)

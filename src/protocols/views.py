@@ -211,12 +211,21 @@ class ProtocolListView(ListView):
             },
         ]
 
+        from accounts.work_modes import MODE_VET, get_active_work_mode
+
+        user = self.request.user
+        use_vet_labels = user.can_act_as_veterinarian and (
+            not user.is_admin_user
+            or get_active_work_mode(self.request) == MODE_VET
+        )
+
         context.update(
             {
                 "filter_fields": filter_fields,
                 "status_choices": Protocol.Status.choices,
                 "type_choices": Protocol.AnalysisType.choices,
-                "is_admin_user": self.request.user.is_admin_user,
+                "is_admin_user": user.is_admin_user,
+                "use_veterinarian_status_labels": use_vet_labels,
                 "current_filters": {
                     "status": status_filter,
                     "type": type_filter,
@@ -234,7 +243,18 @@ class ProtocolListView(ListView):
         if not request.user.is_authenticated:
             return redirect("accounts:login")
 
-        if request.user.is_lab_staff and not request.user.is_admin_user:
+        from accounts.work_modes import MODE_VET, get_active_work_mode
+
+        # Lab-only staff go to reception; lab+vet in vet mode may open
+        # "Mis Protocolos".
+        if (
+            request.user.is_lab_staff
+            and not request.user.is_admin_user
+            and not (
+                request.user.can_act_as_veterinarian
+                and get_active_work_mode(request) == MODE_VET
+            )
+        ):
             return redirect("protocols:reception")
 
         return super().dispatch(request, *args, **kwargs)
@@ -335,7 +355,7 @@ class ProtocolPublicDetailView(DetailView):
         if self.request.user.is_lab_staff or self.request.user.is_admin_user:
             return queryset
 
-        if self.request.user.is_veterinarian:
+        if self.request.user.can_act_as_veterinarian:
             try:
                 veterinarian = self.request.user.veterinarian_profile
             except Veterinarian.DoesNotExist:
@@ -351,7 +371,7 @@ class ProtocolPublicDetailView(DetailView):
         if self.request.user.is_lab_staff or self.request.user.is_admin_user:
             return protocol
 
-        if not self.request.user.is_veterinarian:
+        if not self.request.user.can_act_as_veterinarian:
             raise PermissionDenied(
                 "No tiene permisos para ver este protocolo."
             )
@@ -1055,7 +1075,7 @@ class ProtocolSubmitView(ProtocolOwnerOrStaffMixin, View):
         """Handle protocol submission with service integration."""
         protocol = self.get_object()
 
-        if request.user.is_veterinarian:
+        if request.user.can_act_as_veterinarian:
             veterinarian = Veterinarian.objects.filter(
                 user=request.user
             ).first()

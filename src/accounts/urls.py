@@ -4,6 +4,9 @@ from accounts.views_full_admin import (
     CreateFullAdministratorView,
     SwitchWorkModeView,
 )
+from accounts.views_lab_staff_vet import (
+    CompleteLabStaffVeterinarianProfileView,
+)
 from accounts.views_veterinarian_admin import VeterinarianPendingApprovalView
 
 from . import views
@@ -96,6 +99,11 @@ urlpatterns = [
         "admin/full-onboarding/",
         CreateFullAdministratorView.as_view(),
         name="create_full_administrator",
+    ),
+    path(
+        "lab-staff/veterinarian-profile/",
+        CompleteLabStaffVeterinarianProfileView.as_view(),
+        name="complete_lab_staff_veterinarian",
     ),
     path(
         "work-mode/",

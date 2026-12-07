@@ -10,7 +10,6 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from accounts.mixins import user_can_view_protocol_processing
-from accounts.models import Veterinarian
 from accounts.report_access import (
     get_report_signature_redirect_url,
     user_can_view_report_images,
@@ -143,11 +142,7 @@ def build_status_history_for_user(
     Returns:
         list[StatusHistoryDisplay]: Newest-first timeline rows
     """
-    is_vet_owner = (
-        user.is_authenticated
-        and user.is_veterinarian
-        and _user_owns_protocol(user, protocol)
-    )
+    is_vet_owner = _user_owns_protocol(user, protocol)
     if is_vet_owner:
         return build_veterinarian_status_history(protocol)
     return build_staff_status_history(protocol)
@@ -266,13 +261,9 @@ def protocol_detail_processing_url(protocol):
 
 def _user_owns_protocol(user, protocol):
     """Return whether the authenticated user owns the protocol."""
-    if not user.is_authenticated or not user.is_veterinarian:
-        return False
+    from accounts.mixins import user_owns_protocol
 
-    try:
-        return user.veterinarian_profile.pk == protocol.veterinarian_id
-    except Veterinarian.DoesNotExist:
-        return False
+    return user_owns_protocol(user, protocol)
 
 
 def _user_can_create_reports(user):
@@ -470,13 +461,14 @@ def build_protocol_detail_action_context(user, protocol, request=None):
         dict: Template context keys for actions and navigation.
     """
     is_lab_staff = user.is_authenticated and user.is_lab_staff
-    is_veterinarian = user.is_authenticated and user.is_veterinarian
+    can_act_as_vet = user.is_authenticated and user.can_act_as_veterinarian
     owns_protocol = _user_owns_protocol(user, protocol)
 
-    if user.is_authenticated and user.is_admin_user:
+    # Dual-profile users (lab/admin + Vet): prefer "mis protocolos" when owner.
+    if user.is_authenticated and user.is_admin_user and not owns_protocol:
         back_url = reverse("protocols:protocol_list")
         back_label = _("← Volver a todos los protocolos")
-    elif is_veterinarian:
+    elif owns_protocol or (can_act_as_vet and not is_lab_staff):
         back_url = reverse("protocols:protocol_list")
         back_label = _("← Volver a mis protocolos")
     elif is_lab_staff:
@@ -577,10 +569,10 @@ def build_protocol_detail_action_context(user, protocol, request=None):
         "can_lab_manage_draft": can_lab_manage_draft,
         "lab_created_protocol": lab_created_protocol,
         "public_detail_url": public_detail_url,
-        "hide_veterinarian_card": is_veterinarian and owns_protocol,
+        "hide_veterinarian_card": owns_protocol,
         "is_protocol_owner": owns_protocol,
         "show_lab_actions": is_lab_staff,
-        "show_vet_actions": is_veterinarian and owns_protocol,
+        "show_vet_actions": owns_protocol,
         "show_report_workflow": show_report_workflow,
         "report_primary_label": report_primary_label,
         "report_primary_url": report_primary_url,

@@ -456,9 +456,9 @@ class WorkOrderDetailView(WorkOrderAccessMixin, DetailView):
         """Add title to context."""
         context = super().get_context_data(**kwargs)
         context["title"] = _("Detalle de Orden de Trabajo")
+        user = self.request.user
         context["is_veterinarian_view"] = (
-            self.request.user.is_veterinarian
-            and not self.request.user.is_staff
+            user.can_act_as_veterinarian and not user.is_staff
         )
         return context
 

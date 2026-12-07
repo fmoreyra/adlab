@@ -136,12 +136,32 @@ def user_can_view_work_order_detail(user):
     return user.is_authenticated and user.is_staff
 
 
+def user_owns_protocol(user, protocol) -> bool:
+    """
+    Return whether the user owns the protocol via linked Veterinarian.
+
+    Uses ``can_act_as_veterinarian`` so ADMIN / lab / histo with a linked
+    Veterinarian profile are treated as owners of their own remittances.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if not user.can_act_as_veterinarian:
+        return False
+
+    try:
+        from accounts.models import Veterinarian
+
+        return user.veterinarian_profile.pk == protocol.veterinarian_id
+    except Veterinarian.DoesNotExist:
+        return False
+
+
 def user_can_access_work_order(user, work_order):
     """
     Return whether the user may view a work order (detail/PDF).
 
     Laboratory billing staff (``is_staff``) and the owning veterinarian
-    may access their orders.
+    (role or linked profile) may access their orders.
     """
     if not user.is_authenticated:
         return False
@@ -149,7 +169,7 @@ def user_can_access_work_order(user, work_order):
     if user.is_staff:
         return True
 
-    if not user.is_veterinarian:
+    if not user.can_act_as_veterinarian:
         return False
 
     try:
@@ -257,7 +277,7 @@ class ProtocolOwnerOrStaffMixin(LoginRequiredMixin, UserPassesTestMixin):
         if self.request.user.is_lab_staff or self.request.user.is_admin_user:
             return True
 
-        if not self.request.user.is_veterinarian:
+        if not self.request.user.can_act_as_veterinarian:
             return False
 
         # Get protocol from URL kwargs
@@ -267,7 +287,7 @@ class ProtocolOwnerOrStaffMixin(LoginRequiredMixin, UserPassesTestMixin):
 
         try:
             protocol = get_object_or_404(Protocol, pk=protocol_pk)
-            return protocol.veterinarian.user == self.request.user
+            return user_owns_protocol(self.request.user, protocol)
         except Protocol.DoesNotExist:
             return False
 
@@ -307,26 +327,52 @@ class VeterinarianProfileCompleteMixin(LoginRequiredMixin):
         if not request.user.is_authenticated:
             return super().dispatch(request, *args, **kwargs)
 
-        if not request.user.can_act_as_veterinarian:
+        user = request.user
+        if (
+            user.role
+            in (
+                user.Role.PERSONAL_LAB,
+                user.Role.HISTOPATOLOGO,
+            )
+            and not user.has_veterinarian_profile
+        ):
+            messages.error(
+                request,
+                _(
+                    "Complete su perfil veterinario vinculado "
+                    "antes de cargar protocolos a su nombre."
+                ),
+            )
+            return redirect("accounts:complete_lab_staff_veterinarian")
+
+        if user.is_admin_user and not user.has_veterinarian_profile:
+            messages.error(
+                request,
+                _(
+                    "Su cuenta de administrador no tiene perfil "
+                    "veterinario. Complete el alta de administrador "
+                    "completo."
+                ),
+            )
+            return redirect("accounts:create_full_administrator")
+
+        if not user.can_act_as_veterinarian:
             return self.handle_no_permission()
 
         try:
-            veterinarian = request.user.veterinarian_profile
+            veterinarian = user.veterinarian_profile
         except Exception:
-            if request.user.is_admin_user:
-                messages.error(
-                    request,
-                    _(
-                        "Su cuenta de administrador no tiene perfil "
-                        "veterinario. Complete el alta de administrador "
-                        "completo."
-                    ),
-                )
+            if user.is_admin_user:
                 return redirect("accounts:create_full_administrator")
+            if user.role in (
+                user.Role.PERSONAL_LAB,
+                user.Role.HISTOPATOLOGO,
+            ):
+                return redirect("accounts:complete_lab_staff_veterinarian")
             return redirect("accounts:complete_profile")
 
         if not veterinarian.is_profile_complete_for_access():
-            if request.user.is_admin_user:
+            if user.is_admin_user:
                 messages.error(
                     request,
                     _(
@@ -335,6 +381,18 @@ class VeterinarianProfileCompleteMixin(LoginRequiredMixin):
                     ),
                 )
                 return redirect("accounts:create_full_administrator")
+            if user.role in (
+                user.Role.PERSONAL_LAB,
+                user.Role.HISTOPATOLOGO,
+            ):
+                messages.error(
+                    request,
+                    _(
+                        "Complete su perfil veterinario vinculado "
+                        "antes de cargar protocolos a su nombre."
+                    ),
+                )
+                return redirect("accounts:complete_lab_staff_veterinarian")
             return redirect("accounts:complete_profile")
 
         return super().dispatch(request, *args, **kwargs)
@@ -451,8 +509,8 @@ class ReportAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
 
             report = get_object_or_404(Report, pk=report_pk)
 
-            if self.request.user.is_veterinarian:
-                # Veterinarians can access reports for their protocols
+            if self.request.user.can_act_as_veterinarian:
+                # Linked or role veterinarians can access their protocol reports
                 return report.protocol.veterinarian.user == self.request.user
 
             if self.request.user.is_lab_staff:

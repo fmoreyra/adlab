@@ -105,8 +105,8 @@ class User(AbstractUser):
         """
         Check if user may act as protocol comitente.
 
-        True for role veterinarians and for admins with a linked
-        Veterinarian profile (multi-profile admin).
+        True for role veterinarians and for internals (admin / lab / histo)
+        with a linked Veterinarian profile on the same User.
         """
         from accounts.work_modes import user_can_act_as_veterinarian
 

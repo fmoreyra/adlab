@@ -223,7 +223,7 @@ def user_can_view_report_images(user, protocol, report):
     if user.is_admin_user or user.is_lab_staff:
         return True
 
-    if not user.is_veterinarian:
+    if not user.can_act_as_veterinarian:
         return False
 
     try:

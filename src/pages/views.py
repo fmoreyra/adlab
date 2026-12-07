@@ -130,6 +130,11 @@ class VeterinarianDashboardView(LoginRequiredMixin, TemplateView):
             except user.veterinarian_profile.RelatedObjectDoesNotExist:
                 if user.is_admin_user:
                     return redirect("accounts:create_full_administrator")
+                if user.role in (
+                    user.Role.PERSONAL_LAB,
+                    user.Role.HISTOPATOLOGO,
+                ):
+                    return redirect("accounts:complete_lab_staff_veterinarian")
                 return redirect("accounts:complete_profile")
         else:
             self.veterinarian = None

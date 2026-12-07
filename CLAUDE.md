@@ -363,6 +363,7 @@ make manage ARGS="showmigrations"
 - `src/protocols/emails.py` - Email notification helpers
 - Docs: `docs/internal/PROTOCOL_BILLING.md` — Facturar a (Steps 03/06; OT follow-up)
 - Docs: `docs/internal/FULL_ADMIN_MULTI_PROFILE.md` — admin multi-perfil + modos
+- Docs: `docs/internal/LAB_STAFF_VET_PROFILE.md` — lab/histo + perfil Vet vinculado
 
 ### Services
 - `src/services/pdf_service.py` - ReportLab PDF generation

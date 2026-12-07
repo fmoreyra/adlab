@@ -44,13 +44,18 @@ def user_can_act_as_veterinarian(user) -> bool:
     """
     Return True when the user may act as protocol comitente.
 
-    Pure veterinarians (role) or admins with a linked Veterinarian profile.
+    Pure veterinarians (role), or trusted internals (admin / lab / histo)
+    with a linked Veterinarian profile on the same User.
     """
     if not getattr(user, "is_authenticated", False):
         return False
     if user.role == user.Role.VETERINARIO:
         return True
-    return user.is_admin_user and user_has_veterinarian_profile(user)
+    if not user_has_veterinarian_profile(user):
+        return False
+    if user.is_admin_user:
+        return True
+    return user.role in (user.Role.PERSONAL_LAB, user.Role.HISTOPATOLOGO)
 
 
 def available_work_modes(user) -> list[str]:

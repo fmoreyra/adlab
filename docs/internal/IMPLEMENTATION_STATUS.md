@@ -9,8 +9,8 @@ This document provides the current implementation status of all steps in the AdL
 
 | Step | Feature | Status | Details |
 |------|---------|--------|---------|
-| 01 | Authentication System | ✅ Complete | Custom User model, email verify (POST confirm), role-based access, audit logging; MV drafts without admin approval; **full admin multi-profile** + work modes — [FULL_ADMIN_MULTI_PROFILE.md](FULL_ADMIN_MULTI_PROFILE.md) |
-| 02 | Veterinarian Profiles | ✅ Complete | Professional profiles, license validation, address management; perfil Vet vinculable a ADMIN |
+| 01 | Authentication System | ✅ Complete | Custom User model, email verify (POST confirm), role-based access, audit logging; MV drafts without admin approval; **full admin multi-profile** + **lab+vet** work modes — [FULL_ADMIN_MULTI_PROFILE.md](FULL_ADMIN_MULTI_PROFILE.md), [LAB_STAFF_VET_PROFILE.md](LAB_STAFF_VET_PROFILE.md) |
+| 02 | Veterinarian Profiles | ✅ Complete | Professional profiles, license validation, address management; perfil Vet vinculable a ADMIN y a PERSONAL_LAB/HISTO — [LAB_STAFF_VET_PROFILE.md](LAB_STAFF_VET_PROFILE.md) |
 | 03 | Protocol Submission | ✅ Complete | Cytology/histopathology protocols; temp codes `TMP-*-YYMMDD-NNN`; technique/staining optional; **Facturar a** (`ProtocolBilling`) en create/edit + detalle/impresión — [PROTOCOL_BILLING.md](PROTOCOL_BILLING.md) |
 | 04 | Sample Reception | ✅ Complete | Protocol numbering, condition assessment, label generation |
 | 05 | Sample Processing & Tracking | ✅ Complete | Cassette/slide registration, processing logs |
@@ -20,7 +20,7 @@ This document provides the current implementation status of all steps in the AdL
 | 09 | Visual Management Dashboard | ✅ Complete | Role-specific dashboards, real-time statistics |
 | 10 | Reports & Analytics | ✅ Complete | Analytics snapshots, historical data, scheduled calculations |
 | 12 | System Configuration & Administration | ✅ Complete | Custom Django admin, user management, system health |
-| 16 | Lab Staff Role Consolidation | ✅ Complete | Unified role with granular permissions, migration completed |
+| 16 | Lab Staff Role Consolidation | ✅ Complete | Unified role with granular permissions; lab puede vincular perfil Vet — [LAB_STAFF_VET_PROFILE.md](LAB_STAFF_VET_PROFILE.md) |
 
 ### ⚠️ **Partially Implemented (4/20 steps)**
 
@@ -77,6 +77,11 @@ This document provides the current implementation status of all steps in the AdL
 - **Deployment Guide**: Complete (PRODUCTION_DEPLOYMENT.md)
 
 ## Recent Updates
+
+### December 2026 — Lab staff + Veterinarian profile
+- Wizard self-service / admin: `accounts:complete_lab_staff_veterinarian`
+- `can_act_as_veterinarian` incluye PERSONAL_LAB/HISTO con perfil Vet; modos lab/vet
+- Docs: [LAB_STAFF_VET_PROFILE.md](LAB_STAFF_VET_PROFILE.md)
 
 ### December 2026 — Protocol billing («Facturar a»)
 - New `ProtocolBilling` OneToOne on `Protocol` (migrations `0026` / `0027` backfill)

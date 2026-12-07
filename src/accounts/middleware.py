@@ -77,6 +77,7 @@ class LabStaffSignatureRequiredMiddleware(MiddlewareMixin):
 
     WHITELISTED_URLS = [
         "/accounts/lab-staff/signature/",
+        "/accounts/lab-staff/veterinarian-profile/",
         "/accounts/logout/",
         "/accounts/password-reset/",
         "/accounts/password-reset/confirm/",

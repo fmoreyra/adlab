@@ -30,6 +30,7 @@ from accounts.mixins import (
     ReportSignatureRequiredMixin,
     StaffRequiredMixin,
     VeterinarianRequiredMixin,
+    user_owns_protocol,
 )
 from accounts.report_access import (
     get_report_finalizer_staff,
@@ -524,7 +525,7 @@ class ReportDetailView(DetailView):
         report = self.object
 
         is_report_owner = False
-        if user.is_veterinarian:
+        if user.can_act_as_veterinarian:
             try:
                 is_report_owner = (
                     user.veterinarian_profile.pk == report.veterinarian_id
@@ -661,7 +662,7 @@ class ReportPDFView(View):
 
         # Repair orphaned reports when regenerating the PDF.
         if not _ensure_report_signer_for_pdf(report, request.user):
-            if request.user.is_veterinarian:
+            if user_owns_protocol(request.user, report.protocol):
                 messages.error(
                     request, report_pdf_unavailable_for_owner_message()
                 )
@@ -841,7 +842,7 @@ class ProtocolReportImagesGalleryView(ProtocolOwnerOrStaffMixin, DetailView):
             request.user.is_lab_staff
             or request.user.is_admin_user
             or (
-                request.user.is_veterinarian
+                request.user.can_act_as_veterinarian
                 and protocol.veterinarian.user_id == request.user.pk
             )
         ):
