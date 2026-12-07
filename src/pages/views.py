@@ -76,8 +76,25 @@ class DashboardView(LoginRequiredMixin, View):
     """
 
     def get(self, request, *args, **kwargs):
-        """Render role-specific dashboard."""
+        """Render role-specific dashboard (honours active work mode)."""
+        from accounts.work_modes import (
+            MODE_ADMIN,
+            MODE_LAB,
+            MODE_VET,
+            get_active_work_mode,
+        )
+
         user = request.user
+        mode = get_active_work_mode(request)
+
+        if mode == MODE_VET and user.can_act_as_veterinarian:
+            return VeterinarianDashboardView.as_view()(
+                request, *args, **kwargs
+            )
+        if mode == MODE_ADMIN and user.is_admin_user:
+            return AdminDashboardView.as_view()(request, *args, **kwargs)
+        if mode == MODE_LAB and user.is_lab_staff:
+            return LabStaffDashboardView.as_view()(request, *args, **kwargs)
 
         if user.is_veterinarian:
             return VeterinarianDashboardView.as_view()(
@@ -103,13 +120,16 @@ class VeterinarianDashboardView(LoginRequiredMixin, TemplateView):
         """Handle GET request with permission checks."""
         user = request.user
 
-        if not user.is_veterinarian and not user.is_admin_user:
+        if not user.can_act_as_veterinarian and not user.is_admin_user:
             return redirect("pages:dashboard")
 
-        if user.is_veterinarian:
+        if user.can_act_as_veterinarian:
             try:
                 self.veterinarian = user.veterinarian_profile
+                self.is_admin_preview = False
             except user.veterinarian_profile.RelatedObjectDoesNotExist:
+                if user.is_admin_user:
+                    return redirect("accounts:create_full_administrator")
                 return redirect("accounts:complete_profile")
         else:
             self.veterinarian = None

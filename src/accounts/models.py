@@ -97,8 +97,34 @@ class User(AbstractUser):
 
     @property
     def is_veterinarian(self):
-        """Check if user is a veterinarian."""
+        """Check if user has the veterinarian role (external client)."""
         return self.role == self.Role.VETERINARIO
+
+    @property
+    def can_act_as_veterinarian(self):
+        """
+        Check if user may act as protocol comitente.
+
+        True for role veterinarians and for admins with a linked
+        Veterinarian profile (multi-profile admin).
+        """
+        from accounts.work_modes import user_can_act_as_veterinarian
+
+        return user_can_act_as_veterinarian(self)
+
+    @property
+    def has_veterinarian_profile(self):
+        """Return True when a Veterinarian row is linked to this user."""
+        from accounts.work_modes import user_has_veterinarian_profile
+
+        return user_has_veterinarian_profile(self)
+
+    @property
+    def has_laboratory_staff_profile(self):
+        """Return True when a LaboratoryStaff row is linked to this user."""
+        from accounts.work_modes import user_has_laboratory_staff_profile
+
+        return user_has_laboratory_staff_profile(self)
 
     @property
     def is_lab_staff(self):

@@ -58,7 +58,7 @@
                   <a href="{% url 'pages:dashboard_management' %}" class="text-purple-900 hover:text-purple-800 font-medium">Gestión</a>
                 {% endif %}
                 
-                {% if user.is_veterinarian %}
+                {% if user.can_act_as_veterinarian %}
                   <a href="{% url 'protocols:protocol_list' %}" class="text-purple-900 hover:text-purple-800 font-medium">Mis Protocolos</a>
                 {% endif %}
                 
@@ -70,6 +70,18 @@
                   <a href="{% url 'protocols:report_pending_list' %}" class="text-purple-900 hover:text-purple-800 font-medium">Reportes</a>
                 {% endif %}
               </div>
+
+              {% if show_work_mode_switcher %}
+              <form method="post" action="{% url 'accounts:switch_work_mode' %}" class="hidden md:flex items-center gap-1">
+                {% csrf_token %}
+                {% for mode in available_work_modes %}
+                  <button type="submit" name="mode" value="{{ mode }}"
+                    class="px-2 py-1 text-xs rounded border {% if active_work_mode == mode %}bg-purple-900 text-white border-purple-900{% else %}bg-white text-purple-900 border-purple-400 hover:bg-purple-100{% endif %}">
+                    {% if mode == "admin" %}Admin{% elif mode == "lab" %}Lab{% elif mode == "vet" %}Vet{% else %}{{ mode }}{% endif %}
+                  </button>
+                {% endfor %}
+              </form>
+              {% endif %}
               
               <!-- User Menu -->
               <div class="flex items-center space-x-4">

@@ -132,6 +132,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "config.context_processors.sockudo_config",
                 "config.context_processors.dashboard_announcement",
+                "config.context_processors.work_mode",
             ],
             "loaders": default_loaders if DEBUG else cached_loaders,
         },

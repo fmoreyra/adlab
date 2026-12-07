@@ -1,5 +1,9 @@
 from django.urls import path
 
+from accounts.views_full_admin import (
+    CreateFullAdministratorView,
+    SwitchWorkModeView,
+)
 from accounts.views_veterinarian_admin import VeterinarianPendingApprovalView
 
 from . import views
@@ -87,5 +91,15 @@ urlpatterns = [
         "lab-staff/create/",
         views.CreateLaboratoryStaffView.as_view(),
         name="create_laboratory_staff",
+    ),
+    path(
+        "admin/full-onboarding/",
+        CreateFullAdministratorView.as_view(),
+        name="create_full_administrator",
+    ),
+    path(
+        "work-mode/",
+        SwitchWorkModeView.as_view(),
+        name="switch_work_mode",
     ),
 ]

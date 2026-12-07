@@ -9,6 +9,7 @@ Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- **Administrador completo** (multi-perfil): wizard para crear/completar admin con `LaboratoryStaff` + `Veterinarian` habilitado; modos de trabajo Admin/Lab/Vet; acción Django Admin «Promover a administrador». Docs: [`docs/internal/FULL_ADMIN_MULTI_PROFILE.md`](docs/internal/FULL_ADMIN_MULTI_PROFILE.md)
 - Confirmación POST en verificación de email (`/accounts/verify-email/<token>/`) para evitar prefetch de filtros de correo
 - Proxy Django para imágenes de informe (`protocol_report_image_file`): el navegador no habla con Garage; se enforzan permisos de vet dueño / lab / admin
 - Texto libre bajo la firma (`signature_affiliation_text`) editable por el personal de lab e incluido en el PDF del informe

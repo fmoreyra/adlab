@@ -13,7 +13,8 @@ Esta guía explica cómo los administradores crean y gestionan cuentas de usuari
 | Veterinario | `VETERINARIO` | Autoregistro en `/accounts/register/` | Obligatoria |
 | Personal de laboratorio | `PERSONAL_LAB` | Solo administrador (flujo unificado) | Obligatoria |
 | Histopatólogo (legacy) | `HISTOPATOLOGO` | Sin altas nuevas; cuentas existentes | No requerida |
-| Administrador | `ADMIN` | Django Admin o superusuario | No requerida |
+| Administrador | `ADMIN` | Django Admin, superusuario, o wizard **Admin completo** | No requerida |
+| Administrador completo | `ADMIN` + Lab + Vet | Wizard en el panel admin (alta o completar faltantes) | Vet nace habilitado |
 
 ---
 
@@ -30,6 +31,23 @@ Desde julio 2026, **todos los usuarios internos de laboratorio** (técnicos, pat
 También puede abrirse directamente: `/accounts/lab-staff/create/`
 
 _[Espacio para captura de pantalla: Tarjeta «Crear Personal de Laboratorio» en el panel admin]_
+
+---
+
+## Administrador completo (Lab + Vet)
+
+Para cuentas que necesitan **administrar el sistema**, trabajar como lab y **remitir protocolos a su nombre** (o a nombre de otro MV):
+
+1. Panel de Administración → **Admin completo** (`/accounts/admin/full-onboarding/`)
+2. Elegí **crear admin nuevo** o **completar** un admin existente al que le falte perfil Lab y/o Vet
+3. Completá datos de laboratorio y veterinario (el MV queda habilitado al guardar)
+4. En la barra superior, usá el selector de modo **Admin / Lab / Vet**
+
+### Promover personal de lab a administrador
+
+No hay wizard de promoción en la app. En **Django Admin → Users**, seleccioná cuentas `PERSONAL_LAB` (o histo legacy) y ejecutá la acción **«Promover a administrador (solo lab/histo)»**. Después, si faltan perfiles Vet/Lab, usá el wizard **Admin completo**.
+
+No promovemos veterinarios externos por esta acción.
 
 ### Datos del formulario
 

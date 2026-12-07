@@ -362,6 +362,7 @@ make manage ARGS="showmigrations"
 - `src/protocols/tasks.py` - Celery background tasks
 - `src/protocols/emails.py` - Email notification helpers
 - Docs: `docs/internal/PROTOCOL_BILLING.md` — Facturar a (Steps 03/06; OT follow-up)
+- Docs: `docs/internal/FULL_ADMIN_MULTI_PROFILE.md` — admin multi-perfil + modos
 
 ### Services
 - `src/services/pdf_service.py` - ReportLab PDF generation

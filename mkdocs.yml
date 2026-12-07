@@ -226,6 +226,9 @@ nav:
       - Inicio: internal/index.md
       - Proyecto: internal/README.md
       - Informes y firma digital: internal/REPORT_WORKFLOW_AND_SIGNATURE.md
+      - Facturar a (ProtocolBilling): internal/PROTOCOL_BILLING.md
+      - Admin completo multi-perfil: internal/FULL_ADMIN_MULTI_PROFILE.md
+      - Estado de implementación: internal/IMPLEMENTATION_STATUS.md
       - Configuración IDE: internal/IDE_SETUP.md
 
 # Validation

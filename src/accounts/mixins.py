@@ -94,15 +94,15 @@ class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 class VeterinarianRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
     """
-    Mixin that requires the user to be a veterinarian.
+    Mixin that requires veterinarian role or admin with Veterinarian profile.
 
     Used for views that only veterinarians should access,
     such as protocol creation and veterinarian profile management.
     """
 
     def test_func(self):
-        """Test if user is a veterinarian."""
-        return self.request.user.is_veterinarian
+        """Test if user can act as veterinarian (role or linked profile)."""
+        return self.request.user.can_act_as_veterinarian
 
     def get_permission_denied_message(self):
         """Return custom permission denied message."""
@@ -307,15 +307,34 @@ class VeterinarianProfileCompleteMixin(LoginRequiredMixin):
         if not request.user.is_authenticated:
             return super().dispatch(request, *args, **kwargs)
 
-        if not request.user.is_veterinarian:
+        if not request.user.can_act_as_veterinarian:
             return self.handle_no_permission()
 
         try:
             veterinarian = request.user.veterinarian_profile
         except Exception:
+            if request.user.is_admin_user:
+                messages.error(
+                    request,
+                    _(
+                        "Su cuenta de administrador no tiene perfil "
+                        "veterinario. Complete el alta de administrador "
+                        "completo."
+                    ),
+                )
+                return redirect("accounts:create_full_administrator")
             return redirect("accounts:complete_profile")
 
         if not veterinarian.is_profile_complete_for_access():
+            if request.user.is_admin_user:
+                messages.error(
+                    request,
+                    _(
+                        "Complete el perfil veterinario del administrador "
+                        "antes de cargar protocolos a su nombre."
+                    ),
+                )
+                return redirect("accounts:create_full_administrator")
             return redirect("accounts:complete_profile")
 
         return super().dispatch(request, *args, **kwargs)

@@ -112,6 +112,7 @@ class UserAdmin(BaseUserAdmin):
         "mark_email_verified",
         "resend_verification_email",
         "send_test_notification",
+        "promote_to_administrator",
     ]
 
     def reset_failed_attempts(self, request, queryset):
@@ -179,6 +180,48 @@ class UserAdmin(BaseUserAdmin):
         )
 
     send_test_notification.short_description = "Enviar notificación de prueba"
+
+    def promote_to_administrator(self, request, queryset):
+        """
+        Promote lab/histopathologist users to ADMIN role.
+
+        Does not create Veterinarian/Lab profiles; use the full-admin
+        onboarding wizard afterward if profiles are missing.
+        Skips veterinarians (external clients) and users already ADMIN.
+        """
+        promoted = 0
+        skipped = 0
+        for user in queryset:
+            if user.role == User.Role.ADMIN:
+                skipped += 1
+                continue
+            if user.role == User.Role.VETERINARIO:
+                skipped += 1
+                continue
+            if user.role not in (
+                User.Role.PERSONAL_LAB,
+                User.Role.HISTOPATOLOGO,
+            ):
+                skipped += 1
+                continue
+            user.role = User.Role.ADMIN
+            user.save()
+            promoted += 1
+
+        self.message_user(
+            request,
+            _(
+                "Promovidos a administrador: %(promoted)s. "
+                "Omitidos: %(skipped)s. "
+                "Si faltan perfiles Lab/Vet, use el wizard de administrador "
+                "completo en la aplicación."
+            )
+            % {"promoted": promoted, "skipped": skipped},
+        )
+
+    promote_to_administrator.short_description = (
+        "Promover a administrador (solo lab/histo)"
+    )
 
     def resend_verification_email(self, request, queryset):
         """Resend verification email to selected veterinarians."""

@@ -61,3 +61,12 @@ def dashboard_announcement(request):
         return {"dashboard_announcement": None}
 
     return {"dashboard_announcement": get_cached_banner()}
+
+
+def work_mode(request):
+    """
+    Expose active work mode and available modes for the mode switcher.
+    """
+    from accounts.views_full_admin import work_mode_context
+
+    return work_mode_context(request)

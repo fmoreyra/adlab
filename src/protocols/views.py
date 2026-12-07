@@ -99,11 +99,24 @@ class ProtocolListView(ListView):
             "veterinarian"
         ).prefetch_related("cytology_sample", "histopathology_sample")
 
-        if self.request.user.is_admin_user:
-            protocols = base_qs.all()
-        elif self.request.user.is_veterinarian:
+        from accounts.work_modes import MODE_VET, get_active_work_mode
+
+        user = self.request.user
+        if (
+            user.is_admin_user
+            and get_active_work_mode(self.request) == MODE_VET
+            and user.can_act_as_veterinarian
+        ):
             try:
-                veterinarian = self.request.user.veterinarian_profile
+                veterinarian = user.veterinarian_profile
+            except Veterinarian.DoesNotExist:
+                return base_qs.none()
+            protocols = base_qs.filter(veterinarian=veterinarian)
+        elif user.is_admin_user:
+            protocols = base_qs.all()
+        elif user.can_act_as_veterinarian:
+            try:
+                veterinarian = user.veterinarian_profile
             except Veterinarian.DoesNotExist:
                 return base_qs.none()
 
