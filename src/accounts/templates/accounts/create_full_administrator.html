@@ -1,170 +1,184 @@
-{% extends "accounts/base_auth.html" %}
+{% extends "layouts/index.html" %}
 
 {% block title %}Administrador completo{% endblock %}
 
-{% block content %}
-<div class="mb-6">
-    <h3 class="text-lg font-medium text-gray-900">
-        Administrador completo
-    </h3>
-    <p class="mt-1 text-sm text-gray-600">
-        Crea un admin nuevo con perfiles de laboratorio y veterinario, o completa
-        los perfiles faltantes de un administrador existente. El perfil veterinario
-        queda habilitado (sin cola de aprobación).
-    </p>
+{% block body %}
+<div class="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="px-4 py-6 sm:px-0">
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900">
+                Administrador completo
+            </h2>
+            <p class="mt-2 text-sm text-gray-600">
+                Crea un admin nuevo con perfiles de laboratorio y veterinario, o completa
+                los perfiles faltantes de un administrador existente. El perfil veterinario
+                queda habilitado (sin cola de aprobación).
+            </p>
+        </div>
+
+        <form method="post" action="{% url 'accounts:create_full_administrator' %}" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <div class="bg-white shadow sm:rounded-lg">
+                <div class="px-4 py-5 sm:p-6 space-y-3">
+                    <h3 class="text-lg font-medium text-gray-900">Tipo de alta</h3>
+                    {{ form.onboarding_mode }}
+                    {% if form.onboarding_mode.errors %}
+                        <p class="text-sm text-red-600">{{ form.onboarding_mode.errors.0 }}</p>
+                    {% endif %}
+
+                    <div>
+                        <label for="{{ form.existing_admin.id_for_label }}" class="block text-sm font-medium text-gray-700">
+                            Administrador existente
+                        </label>
+                        <div class="mt-1">{{ form.existing_admin }}</div>
+                        {% if form.existing_admin.errors %}
+                            <p class="mt-1 text-sm text-red-600">{{ form.existing_admin.errors.0 }}</p>
+                        {% endif %}
+                        {% if form.existing_admin.help_text %}
+                            <p class="mt-1 text-xs text-gray-500">{{ form.existing_admin.help_text }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white shadow sm:rounded-lg">
+                <div class="px-4 py-5 sm:p-6 space-y-4">
+                    <h3 class="text-lg font-medium text-gray-900">Cuenta (solo alta nueva)</h3>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" for="{{ form.email.id_for_label }}">Email</label>
+                        <div class="mt-1">{{ form.email }}</div>
+                        {% if form.email.errors %}<p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.password1.id_for_label }}">Contraseña</label>
+                            <div class="mt-1">{{ form.password1 }}</div>
+                            {% if form.password1.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password1.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.password2.id_for_label }}">Confirmar</label>
+                            <div class="mt-1">{{ form.password2 }}</div>
+                            {% if form.password2.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password2.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white shadow sm:rounded-lg">
+                <div class="px-4 py-5 sm:p-6 space-y-4">
+                    <h3 class="text-lg font-medium text-gray-900">Datos personales</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.first_name.id_for_label }}">Nombre *</label>
+                            <div class="mt-1">{{ form.first_name }}</div>
+                            {% if form.first_name.errors %}<p class="mt-1 text-sm text-red-600">{{ form.first_name.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.last_name.id_for_label }}">Apellido *</label>
+                            <div class="mt-1">{{ form.last_name }}</div>
+                            {% if form.last_name.errors %}<p class="mt-1 text-sm text-red-600">{{ form.last_name.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white shadow sm:rounded-lg">
+                <div class="px-4 py-5 sm:p-6 space-y-4">
+                    <h3 class="text-lg font-medium text-gray-900">Perfil de laboratorio</h3>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" for="{{ form.lab_license_number.id_for_label }}">Matrícula lab</label>
+                        <div class="mt-1">{{ form.lab_license_number }}</div>
+                        {% if form.lab_license_number.errors %}<p class="mt-1 text-sm text-red-600">{{ form.lab_license_number.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.lab_position.id_for_label }}">Cargo</label>
+                            <div class="mt-1">{{ form.lab_position }}</div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.lab_specialty.id_for_label }}">Especialidad</label>
+                            <div class="mt-1">{{ form.lab_specialty }}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700" for="{{ form.lab_phone.id_for_label }}">Teléfono lab</label>
+                        <div class="mt-1">{{ form.lab_phone }}</div>
+                    </div>
+                    <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+                        {{ form.can_create_reports }}
+                        Puede crear informes
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-white shadow sm:rounded-lg">
+                <div class="px-4 py-5 sm:p-6 space-y-4">
+                    <h3 class="text-lg font-medium text-gray-900">Perfil veterinario (habilitado)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.vet_license_number.id_for_label }}">Matrícula vet</label>
+                            <div class="mt-1">{{ form.vet_license_number }}</div>
+                            {% if form.vet_license_number.errors %}<p class="mt-1 text-sm text-red-600">{{ form.vet_license_number.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.vet_dni.id_for_label }}">DNI</label>
+                            <div class="mt-1">{{ form.vet_dni }}</div>
+                            {% if form.vet_dni.errors %}<p class="mt-1 text-sm text-red-600">{{ form.vet_dni.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.vet_cuil_cuit.id_for_label }}">CUIL/CUIT</label>
+                            <div class="mt-1">{{ form.vet_cuil_cuit }}</div>
+                            {% if form.vet_cuil_cuit.errors %}<p class="mt-1 text-sm text-red-600">{{ form.vet_cuil_cuit.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.vet_phone.id_for_label }}">Teléfono vet</label>
+                            <div class="mt-1">{{ form.vet_phone }}</div>
+                            {% if form.vet_phone.errors %}<p class="mt-1 text-sm text-red-600">{{ form.vet_phone.errors.0 }}</p>{% endif %}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.province.id_for_label }}">Provincia</label>
+                            <div class="mt-1">{{ form.province }}</div>
+                            {% if form.province.errors %}<p class="mt-1 text-sm text-red-600">{{ form.province.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.locality.id_for_label }}">Localidad</label>
+                            <div class="mt-1">{{ form.locality }}</div>
+                            {% if form.locality.errors %}<p class="mt-1 text-sm text-red-600">{{ form.locality.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.street.id_for_label }}">Calle</label>
+                            <div class="mt-1">{{ form.street }}</div>
+                            {% if form.street.errors %}<p class="mt-1 text-sm text-red-600">{{ form.street.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.number.id_for_label }}">Número</label>
+                            <div class="mt-1">{{ form.number }}</div>
+                            {% if form.number.errors %}<p class="mt-1 text-sm text-red-600">{{ form.number.errors.0 }}</p>{% endif %}
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700" for="{{ form.postal_code.id_for_label }}">CP</label>
+                            <div class="mt-1">{{ form.postal_code }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <a href="{% url 'pages:dashboard_admin' %}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancelar</a>
+                <button type="submit" class="px-4 py-2 bg-purple-700 text-white rounded-lg hover:bg-purple-800">
+                    Guardar
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
-
-<form method="post" action="{% url 'accounts:create_full_administrator' %}" class="space-y-6">
-    {% csrf_token %}
-
-    {% if form.non_field_errors %}
-    <div class="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
-        {{ form.non_field_errors }}
-    </div>
-    {% endif %}
-
-    <div class="bg-gray-50 p-4 rounded-lg space-y-3">
-        <h4 class="text-md font-medium text-gray-800">Tipo de alta</h4>
-        {{ form.onboarding_mode }}
-        {% if form.onboarding_mode.errors %}
-            <p class="text-sm text-red-600">{{ form.onboarding_mode.errors.0 }}</p>
-        {% endif %}
-
-        <div>
-            <label for="{{ form.existing_admin.id_for_label }}" class="block text-sm font-medium text-gray-700">
-                Administrador existente
-            </label>
-            <div class="mt-1">{{ form.existing_admin }}</div>
-            {% if form.existing_admin.errors %}
-                <p class="mt-1 text-sm text-red-600">{{ form.existing_admin.errors.0 }}</p>
-            {% endif %}
-            {% if form.existing_admin.help_text %}
-                <p class="mt-1 text-xs text-gray-500">{{ form.existing_admin.help_text }}</p>
-            {% endif %}
-        </div>
-    </div>
-
-    <div class="bg-gray-50 p-4 rounded-lg space-y-4">
-        <h4 class="text-md font-medium text-gray-800">Cuenta (solo alta nueva)</h4>
-        <div>
-            <label class="block text-sm font-medium text-gray-700" for="{{ form.email.id_for_label }}">Email</label>
-            <div class="mt-1">{{ form.email }}</div>
-            {% if form.email.errors %}<p class="mt-1 text-sm text-red-600">{{ form.email.errors.0 }}</p>{% endif %}
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.password1.id_for_label }}">Contraseña</label>
-                <div class="mt-1">{{ form.password1 }}</div>
-                {% if form.password1.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password1.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.password2.id_for_label }}">Confirmar</label>
-                <div class="mt-1">{{ form.password2 }}</div>
-                {% if form.password2.errors %}<p class="mt-1 text-sm text-red-600">{{ form.password2.errors.0 }}</p>{% endif %}
-            </div>
-        </div>
-    </div>
-
-    <div class="bg-gray-50 p-4 rounded-lg space-y-4">
-        <h4 class="text-md font-medium text-gray-800">Datos personales</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.first_name.id_for_label }}">Nombre *</label>
-                <div class="mt-1">{{ form.first_name }}</div>
-                {% if form.first_name.errors %}<p class="mt-1 text-sm text-red-600">{{ form.first_name.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.last_name.id_for_label }}">Apellido *</label>
-                <div class="mt-1">{{ form.last_name }}</div>
-                {% if form.last_name.errors %}<p class="mt-1 text-sm text-red-600">{{ form.last_name.errors.0 }}</p>{% endif %}
-            </div>
-        </div>
-    </div>
-
-    <div class="bg-gray-50 p-4 rounded-lg space-y-4">
-        <h4 class="text-md font-medium text-gray-800">Perfil de laboratorio</h4>
-        <div>
-            <label class="block text-sm font-medium text-gray-700" for="{{ form.lab_license_number.id_for_label }}">Matrícula lab</label>
-            <div class="mt-1">{{ form.lab_license_number }}</div>
-            {% if form.lab_license_number.errors %}<p class="mt-1 text-sm text-red-600">{{ form.lab_license_number.errors.0 }}</p>{% endif %}
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.lab_position.id_for_label }}">Cargo</label>
-                <div class="mt-1">{{ form.lab_position }}</div>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.lab_specialty.id_for_label }}">Especialidad</label>
-                <div class="mt-1">{{ form.lab_specialty }}</div>
-            </div>
-        </div>
-        <div>
-            <label class="block text-sm font-medium text-gray-700" for="{{ form.lab_phone.id_for_label }}">Teléfono lab</label>
-            <div class="mt-1">{{ form.lab_phone }}</div>
-        </div>
-        <label class="inline-flex items-center gap-2 text-sm text-gray-700">
-            {{ form.can_create_reports }}
-            Puede crear informes
-        </label>
-    </div>
-
-    <div class="bg-gray-50 p-4 rounded-lg space-y-4">
-        <h4 class="text-md font-medium text-gray-800">Perfil veterinario (habilitado)</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.vet_license_number.id_for_label }}">Matrícula vet</label>
-                <div class="mt-1">{{ form.vet_license_number }}</div>
-                {% if form.vet_license_number.errors %}<p class="mt-1 text-sm text-red-600">{{ form.vet_license_number.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.vet_dni.id_for_label }}">DNI</label>
-                <div class="mt-1">{{ form.vet_dni }}</div>
-                {% if form.vet_dni.errors %}<p class="mt-1 text-sm text-red-600">{{ form.vet_dni.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.vet_cuil_cuit.id_for_label }}">CUIL/CUIT</label>
-                <div class="mt-1">{{ form.vet_cuil_cuit }}</div>
-                {% if form.vet_cuil_cuit.errors %}<p class="mt-1 text-sm text-red-600">{{ form.vet_cuil_cuit.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.vet_phone.id_for_label }}">Teléfono vet</label>
-                <div class="mt-1">{{ form.vet_phone }}</div>
-                {% if form.vet_phone.errors %}<p class="mt-1 text-sm text-red-600">{{ form.vet_phone.errors.0 }}</p>{% endif %}
-            </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.province.id_for_label }}">Provincia</label>
-                <div class="mt-1">{{ form.province }}</div>
-                {% if form.province.errors %}<p class="mt-1 text-sm text-red-600">{{ form.province.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.locality.id_for_label }}">Localidad</label>
-                <div class="mt-1">{{ form.locality }}</div>
-                {% if form.locality.errors %}<p class="mt-1 text-sm text-red-600">{{ form.locality.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.street.id_for_label }}">Calle</label>
-                <div class="mt-1">{{ form.street }}</div>
-                {% if form.street.errors %}<p class="mt-1 text-sm text-red-600">{{ form.street.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.number.id_for_label }}">Número</label>
-                <div class="mt-1">{{ form.number }}</div>
-                {% if form.number.errors %}<p class="mt-1 text-sm text-red-600">{{ form.number.errors.0 }}</p>{% endif %}
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700" for="{{ form.postal_code.id_for_label }}">CP</label>
-                <div class="mt-1">{{ form.postal_code }}</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="flex justify-end gap-3">
-        <a href="{% url 'pages:dashboard_admin' %}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancelar</a>
-        <button type="submit" class="px-4 py-2 bg-purple-700 text-white rounded-lg hover:bg-purple-800">
-            Guardar
-        </button>
-    </div>
-</form>
 {% endblock %}

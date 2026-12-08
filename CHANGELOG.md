@@ -37,6 +37,7 @@ Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Fixed
 
+- Formularios de alta/perfiles adicionales (`create_full_administrator`, lab staff, lab→vet, histopathologist) usan layout principal `max-w-4xl` en lugar del ancho de login (`max-w-md`); registro público un poco más ancho
 - Verificación de email activa la cuenta en un solo save (`is_active`, limpia token, resetea lockout)
 - Alta de veterinario/lab staff: colisión de email/username en transacción → error de formulario (no 500 / sin filas parciales)
 - **Ver PDF** siempre regenera el informe (ya no sirve el archivo cacheado de S3/storage)

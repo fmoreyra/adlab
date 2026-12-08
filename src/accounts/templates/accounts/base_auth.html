@@ -21,7 +21,7 @@
 
 <body class="bg-gray-100">
     <div class="min-h-screen flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-        <div class="sm:mx-auto sm:w-full sm:max-w-md">
+        <div class="sm:mx-auto sm:w-full {% block auth_header_class %}sm:max-w-md{% endblock %}">
             <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
                 AdLab
             </h2>
@@ -30,9 +30,10 @@
             </p>
         </div>
 
-        <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        {# Login/password stay narrow; multi-field forms override auth_container_class #}
+        <div class="mt-8 sm:mx-auto sm:w-full {% block auth_container_class %}sm:max-w-md{% endblock %}">
             <div class="bg-white shadow-sm border border-purple-200 rounded-lg overflow-hidden">
-                <div class="p-6">
+                <div class="p-6 {% block auth_card_padding %}{% endblock %}">
                     {% if messages %}
                         <div class="mb-6">
                             {% for message in messages %}
